@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERP Administración | Vista React Pro</title>
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        corporate: '#1e3a5f',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- React & Babel CDNs -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-slate-50 antialiased">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Mock Icons Simulation (using Lucide names)
+        const Icon = ({ name, size = 18, className = "" }) => {
+            useEffect(() => {
+                lucide.createIcons();
+            }, []);
+            return <i data-lucide={name} className={className} style={{ width: size, height: size }}></i>;
+        };
+
+        const App = () => {
+            const [activeTab, setActiveTab] = useState('detalle');
+            const [satSearch, setSatSearch] = useState('');
+            const [satResults, setSatResults] = useState([]);
+
+            const satCatalog = [
+                { code: '01010101', name: 'No existe en el catálogo' },
+                { code: '43211507', name: 'Computadoras de escritorio' },
+                { code: '43211600', name: 'Accesorios de computadoras' },
+                { code: '31162300', name: 'Tornillería y herrajes' }
+            ];
+
+            useEffect(() => {
+                if (satSearch.length > 2) {
+                    setSatResults(satCatalog.filter(i => i.code.includes(satSearch) || i.name.toLowerCase().includes(satSearch.toLowerCase())));
+                } else {
+                    setSatResults([]);
+                }
+            }, [satSearch]);
+
+            return (
+                <div className="flex h-screen overflow-hidden">
+                    {/* Sidebar */}
+                    <aside className="w-64 bg-[#1e3a5f] text-slate-300 flex flex-col hidden lg:flex">
+                        <div className="p-6 border-b border-slate-700 flex items-center gap-3">
+                            <div className="w-8 h-8 bg-blue-500 rounded flex items-center justify-center text-white font-bold">ER</div>
+                            <span className="text-white font-bold">GLOBAL ERP</span>
+                        </div>
+                        <nav className="flex-1 p-4 space-y-2">
+                            <div className="flex items-center gap-3 px-3 py-2 bg-blue-600/10 text-white rounded-lg">
+                                <Icon name="shopping-bag" />
+                                <span className="text-sm font-semibold">Compras</span>
+                            </div>
+                            <div className="pl-9 space-y-2 text-xs">
+                                <div className="text-blue-400 font-bold border-l border-blue-400 pl-3">Productos</div>
+                                <div className="text-slate-500 pl-3">Proveedores</div>
+                                <div className="text-slate-500 pl-3">Ordenes</div>
+                            </div>
+                        </nav>
+                    </aside>
+
+                    {/* Main */}
+                    <main className="flex-1 flex flex-col bg-slate-50 overflow-hidden">
+                        <header className="h-14 bg-white border-b border-slate-200 px-6 flex items-center justify-between">
+                            <div className="text-sm text-slate-400 flex gap-2">
+                                <span>Compras</span> <span>/</span> <span>Productos</span> <span>/</span> <span className="font-bold text-slate-700">Agregar</span>
+                            </div>
+                        </header>
+
+                        <div className="flex-1 overflow-y-auto p-8 custom-scrollbar">
+                            <div className="max-w-5xl mx-auto">
+                                <div className="flex justify-between items-center mb-8">
+                                    <div>
+                                        <h1 className="text-2xl font-extrabold text-slate-800 tracking-tight">Agregar Producto</h1>
+                                        <p className="text-sm text-slate-500">Configuración técnica y fiscal del artículo.</p>
+                                    </div>
+                                    <div className="flex gap-3">
+                                        <button className="px-5 py-2 bg-white border border-slate-200 rounded-lg text-sm font-semibold">Ayuda</button>
+                                        <button className="px-5 py-2 bg-[#1e3a5f] text-white rounded-lg text-sm font-semibold shadow-lg">Guardar</button>
+                                    </div>
+                                </div>
+
+                                <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                                    <div className="flex bg-slate-50/50 border-b border-slate-100">
+                                        <div className="px-8 py-4 text-xs font-bold uppercase text-blue-600 border-b-2 border-blue-600">Detalle</div>
+                                        <div className="px-8 py-4 text-xs font-bold uppercase text-slate-400">Precios</div>
+                                        <div className="px-8 py-4 text-xs font-bold uppercase text-slate-400">Almacenes</div>
+                                    </div>
+
+                                    <div className="p-10 grid grid-cols-1 lg:grid-cols-[250px_1fr] gap-12">
+                                        <div className="space-y-4">
+                                            <div className="aspect-square bg-slate-50 border-2 border-dashed border-slate-200 rounded-xl flex flex-col items-center justify-center p-6 text-slate-400">
+                                                <Icon name="package" size={48} className="mb-2 opacity-20" />
+                                                <p className="text-xs font-bold">Imagen Producto</p>
+                                            </div>
+                                            <button className="w-full py-2 bg-blue-50 text-blue-600 rounded-lg text-xs font-bold border border-blue-100">Seleccionar archivo</button>
+                                        </div>
+
+                                        <div className="space-y-6">
+                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                                <div className="space-y-1">
+                                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Código *</label>
+                                                    <input type="text" placeholder="Ej: SKU-100" className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:border-blue-500" />
+                                                </div>
+                                                <div className="space-y-1">
+                                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Título</label>
+                                                    <input type="text" placeholder="Descripción" className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm" />
+                                                </div>
+                                                <div className="space-y-1">
+                                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Costo Inicial</label>
+                                                    <div className="relative">
+                                                        <input type="number" className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm" />
+                                                        <span className="absolute right-3 top-2 text-[10px] font-bold text-slate-400">MXN</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                                <div className="space-y-1">
+                                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Costeo</label>
+                                                    <select className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm"><option>Promedio</option></select>
+                                                </div>
+                                                <div className="space-y-1">
+                                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Moneda</label>
+                                                    <select className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm"><option>MXN</option></select>
+                                                </div>
+                                                <div className="space-y-1">
+                                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">I.V.A</label>
+                                                    <select className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm"><option>16%</option></select>
+                                                </div>
+                                            </div>
+
+                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                                <div className="md:col-span-2 space-y-1 relative">
+                                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Clave CFDI (SAT)</label>
+                                                    <div className="relative">
+                                                        <input 
+                                                            type="text" 
+                                                            value={satSearch}
+                                                            onChange={(e) => setSatSearch(e.target.value)}
+                                                            placeholder="Buscar clave..." 
+                                                            className="w-full pl-4 pr-10 py-2 border border-slate-200 rounded-lg text-sm" 
+                                                        />
+                                                        <div className="absolute right-1 top-1 w-7 h-7 bg-blue-600 rounded flex items-center justify-center text-white"><Icon name="search" size={12} /></div>
+                                                        {satResults.length > 0 && (
+                                                            <div className="absolute top-full left-0 w-full bg-white border border-slate-200 rounded-lg shadow-xl z-50 mt-1 py-1">
+                                                                {satResults.map(i => (
+                                                                    <div key={i.code} className="px-4 py-2 hover:bg-slate-50 cursor-pointer text-xs" onClick={() => {setSatSearch(i.code + " - " + i.name); setSatResults([]);}}>
+                                                                        <span className="font-bold text-blue-600">{i.code}</span> - {i.name}
+                                                                    </div>
+                                                                ))}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                <div className="space-y-1">
+                                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Unidad CFDI</label>
+                                                    <select className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm"><option>H87 - Pieza</option></select>
+                                                </div>
+                                            </div>
+
+                                            <div className="space-y-1">
+                                                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Descripción Larga</label>
+                                                <textarea className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm h-24 resize-none" placeholder="Detalles técnicos..."></textarea>
+                                            </div>
+
+                                            <div className="flex justify-end pt-4">
+                                                <button className="flex items-center gap-2 px-8 py-3 bg-[#1e3a5f] text-white rounded-lg text-sm font-bold shadow-lg hover:-translate-y-0.5 transition-all">
+                                                    Siguiente
+                                                    <Icon name="chevron-right" size={16} />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
