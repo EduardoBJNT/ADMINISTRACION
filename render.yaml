@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: cuentas-por-pagar
+    runtime: docker
+    plan: starter
+    envVars:
+      - key: PORT
+        value: 5070
+      - key: DB_PATH
+        value: /app/data/cxp_data.db
+      - key: ALLOW_SANDBOX
+        value: "false"
+      - key: MAX_UPLOAD_MB
+        value: "64"
+      - key: APP_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+    disk:
+      name: cxp-data
+      mountPath: /app/data
+      sizeGB: 1

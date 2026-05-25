@@ -1,0 +1,2081 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cuentas por Pagar</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --panel: #fff;
+      --line: #dbe4f2;
+      --ink: #1f2a3a;
+      --muted: #6f7e95;
+      --blue: #2a67d0;
+      --sidebar: #1f416f;
+      --ok: #1b8b5d;
+      --warn: #ad6f0f;
+      --bad: #b83737;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Avenir Next", "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+    .shell { min-height: 100vh; display: grid; grid-template-columns: 250px 1fr; }
+    .shell.collapsed { grid-template-columns: 74px 1fr; }
+    .sidebar { background: linear-gradient(180deg, var(--sidebar), #1f3f69); color: #c8d8f0; padding: 14px 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .badge { width: 34px; height: 34px; border-radius: 10px; background: #3d79db; color: #fff; display: grid; place-items: center; font-weight: 800; }
+    .brand strong { color: #f6f9ff; display: block; font-size: 18px; }
+    .brand span { font-size: 10px; color: #89abdd; letter-spacing: .12em; text-transform: uppercase; }
+    .toggle { margin-left: auto; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; border-radius: 8px; width: 28px; height: 28px; cursor: pointer; }
+    .nav { display: grid; gap: 6px; }
+    .nav button { border: 0; background: transparent; color: inherit; border-radius: 10px; padding: 10px; text-align: left; cursor: pointer; font-weight: 700; }
+    .nav .active { background: rgba(90,143,229,.22); color: #f0f5ff; border: 1px solid rgba(153,190,255,.22); }
+    .shell.collapsed .brand-text, .shell.collapsed .label { display: none; }
+
+    .topbar { height: 54px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.74); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+    .crumbs { color: var(--muted); font-size: 13px; display: flex; gap: 7px; flex-wrap: wrap; }
+    .health { display: inline-flex; gap: 8px; align-items: center; border: 1px solid #f2c4c4; background: #fff1f1; color: #a12929; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; padding: 6px 10px; }
+    .health.ok { border-color: #bde7d2; background: #eaf9f1; color: #1b7c56; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #d53b3b; }
+    .health.ok .dot { background: #1fa56f; }
+
+    .main { padding: 14px; display: grid; gap: 12px; }
+    .panel { border: 1px solid var(--line); background: var(--panel); border-radius: 12px; box-shadow: 0 10px 28px rgba(24,46,79,.08); padding: 12px; }
+    .compact-head { display: grid; gap: 10px; }
+    .head-row { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .head-row h1 { margin: 0; font-size: 23px; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px; background: #f8fbff; color: #304766; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .btn.primary { background: linear-gradient(180deg, #2f73df, #265fbe); color: #fff; border-color: #2b63bd; }
+    .btn.ok { background: #edf9f3; color: var(--ok); border-color: #b8e7cf; }
+
+    .input, .select { width: 100%; border: 1px solid #c8d6ea; border-radius: 9px; background: #fff; padding: 8px 10px; font-size: 12px; }
+    .import-menu-wrap { position: relative; }
+    .import-menu { position: absolute; top: calc(100% + 8px); right: 0; width: 250px; border: 1px solid #d8e3f2; border-radius: 14px; background: #fff; box-shadow: 0 16px 36px rgba(24,46,79,.16); padding: 8px; display: none; z-index: 25; }
+    .import-menu.open { display: grid; gap: 6px; }
+    .import-option { border: 1px solid #e2e9f4; border-radius: 12px; background: linear-gradient(180deg, #ffffff, #f6f9ff); padding: 10px 12px; cursor: pointer; text-align: left; }
+    .import-option strong { display: block; color: #213554; font-size: 12px; }
+    .import-option span { display: block; color: #6981a0; font-size: 11px; margin-top: 2px; }
+    .import-option:hover { border-color: #9cb6de; background: linear-gradient(180deg, #f9fbff, #edf4ff); }
+    input[type=file] { display: none; }
+
+    .metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .metric { border: 1px solid var(--line); border-radius: 9px; padding: 6px 8px; background: #fcfdff; min-height: 48px; }
+    .metric.clickable { cursor: pointer; }
+    .metric.active { border-color: #8fb0e8; background: #eef5ff; }
+    .metric span { color: #5f7595; font-size: 8px; letter-spacing: .08em; text-transform: uppercase; font-weight: 800; }
+    .metric strong { display: block; margin-top: 2px; font-size: 14px; }
+
+    .workspace { display: block; }
+    .table-wrap { border: 1px solid var(--line); border-radius: 10px; overflow: auto; }
+    table { border-collapse: collapse; width: 100%; min-width: 920px; font-size: 12px; }
+    th, td { border-bottom: 1px solid #edf2f8; padding: 9px 10px; text-align: left; vertical-align: top; }
+    th { background: #f8fbff; color: #637997; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    .pill { display: inline-flex; border-radius: 999px; border: 1px solid; padding: 3px 7px; font-size: 10px; font-weight: 800; }
+    .CONCILIADO { color: var(--ok); background: #e8f8f0; border-color: #b4e2cc; }
+    .CONCILIADO_PARCIAL { color: #8a5a00; background: #fff5dc; border-color: #f0cf82; }
+    .CONCILIADO_PENDIENTE_RECEPCION { color: #8a5a00; background: #fff7e6; border-color: #f2d49a; }
+    .NO_CONCILIADO { color: #8f1f1f; background: #ffecec; border-color: #f1b7b7; }
+    .mini { color: #7086a6; font-size: 11px; }
+
+    .side-sheet { position: fixed; top: 0; right: 0; width: min(360px, 92vw); height: 100vh; background: rgba(255,255,255,.96); box-shadow: -24px 0 48px rgba(18,38,66,.18); border-left: 1px solid #dce6f5; transform: translateX(104%); transition: transform .24s ease; z-index: 30; display: grid; grid-template-rows: auto 1fr auto; backdrop-filter: blur(12px); }
+    .side-sheet.open { transform: translateX(0); }
+    .side-sheet-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid #e2eaf5; }
+    .side-sheet-head strong { color: #20314d; font-size: 13px; }
+    .close-sheet { border: 1px solid #d8e2f0; background: #fff; border-radius: 10px; width: 30px; height: 30px; cursor: pointer; color: #5d7597; }
+    .sheet-scroll { overflow: auto; padding: 0 0 14px; }
+    .sheet-company { padding: 16px 18px 10px; border-bottom: 1px solid #e6edf7; }
+    .sheet-company h3 { margin: 0; font-size: 18px; line-height: 1.08; color: #1d2940; }
+    .sheet-company .rfc { margin-top: 6px; color: #2d74ef; font-weight: 800; font-size: 12px; }
+    .sheet-amount { margin: 14px 18px 0; border-radius: 12px; background: #f4f7fb; padding: 14px 16px; }
+    .sheet-amount strong { display: block; font-size: 22px; color: #18253a; }
+    .sheet-amount span { display: block; margin-top: 4px; font-size: 12px; color: #667c98; font-weight: 700; }
+    .sheet-status-band { margin: 12px 18px 0; border-radius: 12px; padding: 12px 16px; }
+    .sheet-status-band strong { display: block; font-size: 14px; }
+    .sheet-status-band span { display: block; font-size: 12px; margin-top: 3px; color: #5f7595; font-weight: 700; }
+    .sheet-status-band.audit { background: #eef4ff; }
+    .sheet-status-band.audit strong { color: #2a67d0; }
+    .sheet-status-band.po { background: #eef4ff; }
+    .sheet-status-band.po strong { color: #2a67d0; }
+    .sheet-status-band.invoice { background: #fff1f1; }
+    .sheet-status-band.invoice strong { color: #df4b4b; }
+    .sheet-status-band.receipt { background: #eefbf4; }
+    .sheet-status-band.receipt strong { color: #15925b; }
+    .sheet-section { padding: 16px 18px 0; }
+    .sheet-section h4 { margin: 0 0 10px; font-size: 12px; color: #607796; text-transform: uppercase; letter-spacing: .03em; }
+    .sheet-facts { border-top: 1px solid #eef2f8; }
+    .sheet-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 10px 0; border-bottom: 1px solid #eef2f8; align-items: start; }
+    .sheet-row label { color: #647b98; font-weight: 700; font-size: 12px; }
+    .sheet-row value { color: #1c2a40; font-weight: 800; font-size: 12px; text-align: right; }
+    .sheet-row value.small { font-size: 11px; word-break: break-word; max-width: 160px; }
+    .sheet-actions { padding: 16px 18px 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; border-top: 1px solid #e6edf7; background: rgba(255,255,255,.98); }
+    .sheet-btn { border: 1px solid #d5dfed; border-radius: 12px; background: #f6f8fc; color: #314867; padding: 12px 10px; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .sheet-btn.primary { background: linear-gradient(180deg, #3d7bed, #2a67d0); color: #fff; border-color: #2a67d0; }
+    .hidden-sheet { display: none; }
+    .cell-link { color: #20314d; font-weight: 800; cursor: pointer; }
+    .cell-link.subtle { color: #617896; font-weight: 700; }
+    .cell-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+    .result-main-row { cursor: pointer; transition: background .18s ease, box-shadow .18s ease; }
+    .result-main-row:hover { background: #f7fbff; }
+    .result-main-row.is-expanded { background: #f3f8ff; box-shadow: inset 3px 0 0 #2f73df; }
+    .invoice-child-row td { background: #fbfdff; border-bottom-color: #e8eff8; padding-top: 7px; padding-bottom: 7px; }
+    .invoice-child-row .child-cell { padding-left: 28px; }
+    .invoice-child-row .child-invoice { cursor: pointer; display: grid; grid-template-columns: 1.2fr 1fr 1fr .8fr; gap: 10px; align-items: center; border: 1px solid #dfe8f5; background: #fff; border-radius: 9px; padding: 8px 10px; }
+    .invoice-child-row .child-invoice:hover { border-color: #98b4de; background: #f5f9ff; }
+    .child-title { font-weight: 800; color: #213554; }
+    .child-meta { color: #7086a6; font-size: 11px; }
+    .child-empty { margin-left: 18px; color: #7188a7; font-size: 11px; font-style: italic; }
+
+    .imports { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .list { max-height: 250px; overflow: auto; display: grid; gap: 7px; margin-top: 8px; }
+    .item { border: 1px solid var(--line); border-radius: 9px; background: #fafcff; padding: 8px; font-size: 11px; cursor: pointer; }
+    .item b { color: #2f4868; display: block; }
+    .item:hover { border-color: #9db7e1; background: #f1f7ff; }
+    .tab-filters { display: grid; grid-template-columns: 1fr 170px 170px 170px; gap: 8px; margin-bottom: 10px; }
+    .tab-filters .input, .tab-filters .select { height: 34px; }
+    .mini-tag { display: inline-flex; border: 1px solid #d6e2f4; border-radius: 999px; background: #f3f8ff; color: #416290; padding: 2px 7px; font-size: 10px; margin: 0 4px 4px 0; }
+    .sat-inline-card { border: 1px solid #dbe6f5; border-radius: 14px; background: linear-gradient(180deg, #fbfdff, #f5f9ff); padding: 14px; margin-bottom: 12px; }
+    .sat-inline-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+    .sat-inline-head strong { display: block; color: #1f3453; font-size: 16px; }
+    .sat-inline-head span { display: block; color: #6882a3; font-size: 12px; margin-top: 3px; }
+    .sat-inline-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sat-inline-form { display: grid; grid-template-columns: 180px 180px minmax(180px, 1fr) 220px auto; gap: 10px; align-items: end; margin-top: 12px; }
+    .sat-inline-note { margin: 8px 0 0; font-size: 11px; color: #7188a7; line-height: 1.55; }
+    .sat-inline-split { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 12px; margin-top: 14px; }
+    .sat-inline-pane { border: 1px solid #e1e9f5; border-radius: 12px; background: #fff; padding: 10px; min-width: 0; }
+    .sat-inline-pane-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .sat-inline-pane-head strong { color: #587194; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; }
+    .invoice-origin-tag { display: inline-flex; border-radius: 999px; border: 1px solid #d7e4f4; background: #f4f8ff; color: #47658e; padding: 2px 7px; font-size: 10px; font-weight: 800; }
+    .invoice-origin-tag.sat { background: #e9f5ff; border-color: #bdd8f7; color: #1f5ea8; }
+
+    .toast-wrap { position: fixed; right: 14px; bottom: 14px; display: grid; gap: 8px; z-index: 40; }
+    .toast { background: #102a4b; color: #eef5ff; border-radius: 10px; padding: 10px 12px; min-width: 260px; font-size: 12px; }
+    .toast.ok { background: #184f38; } .toast.err { background: #672f2f; }
+
+    @media (max-width: 1180px) { .imports { grid-template-columns: 1fr; } .tab-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sat-inline-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sat-inline-split { grid-template-columns: 1fr; } }
+    @media (max-width: 780px) { .shell, .shell.collapsed { grid-template-columns: 1fr; } .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    /* === SAT Modal === */
+    .sat-modal-overlay {
+      position: fixed; inset: 0; background: rgba(12,25,45,.55); backdrop-filter: blur(4px);
+      z-index: 50; display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity .2s ease;
+    }
+    .sat-modal-overlay.open { opacity: 1; pointer-events: auto; }
+    .sat-modal {
+      background: #fff; border-radius: 18px; box-shadow: 0 24px 60px rgba(12,25,45,.28);
+      width: min(540px, 96vw); padding: 0; overflow: hidden;
+      transform: translateY(16px); transition: transform .22s ease;
+    }
+    .sat-modal-overlay.open .sat-modal { transform: translateY(0); }
+    .sat-modal-header {
+      background: linear-gradient(135deg, #1b3f82, #2a67d0);
+      padding: 20px 22px 18px; display: flex; align-items: center; gap: 12px;
+    }
+    .sat-modal-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: rgba(255,255,255,.15); display: grid; place-items: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+    .sat-modal-title { color: #fff; }
+    .sat-modal-title strong { display: block; font-size: 16px; font-weight: 800; }
+    .sat-modal-title span { font-size: 11px; color: rgba(255,255,255,.7); }
+    .sat-modal-close {
+      margin-left: auto; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.25);
+      color: #fff; border-radius: 10px; width: 30px; height: 30px; cursor: pointer; font-size: 16px;
+    }
+    .sat-modal-body { padding: 22px; display: grid; gap: 16px; }
+    .sat-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .sat-field label { display: block; font-size: 11px; font-weight: 800; color: #5a7099; margin-bottom: 5px; text-transform: uppercase; letter-spacing: .06em; }
+    .sat-field input, .sat-field select {
+      width: 100%; border: 1px solid #d0dced; border-radius: 9px; padding: 9px 11px;
+      font-size: 13px; background: #f8fbff; color: #1f2a3a; transition: border-color .15s;
+    }
+    .sat-field input:focus, .sat-field select:focus { outline: none; border-color: #2a67d0; background: #fff; }
+    .sat-config-pill {
+      display: flex; align-items: center; gap: 9px; border-radius: 10px;
+      padding: 10px 13px; font-size: 12px; font-weight: 700;
+      border: 1px solid;
+    }
+    .sat-config-pill.ok { background: #eaf9f0; border-color: #b2e5ce; color: #1a7a54; }
+    .sat-config-pill.warn { background: #fff8ec; border-color: #f5d589; color: #9a6700; }
+    .sat-config-pill.err { background: #fff1f1; border-color: #f5b8b8; color: #a12929; }
+    .sat-config-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .sat-config-pill.ok .sat-config-dot { background: #1fa56f; }
+    .sat-config-pill.warn .sat-config-dot { background: #f0a500; }
+    .sat-config-pill.err .sat-config-dot { background: #d53b3b; }
+    .sat-progress-wrap { display: none; }
+    .sat-progress-wrap.active { display: block; }
+    .sat-progress-label { font-size: 12px; color: #4e6a8c; font-weight: 700; margin-bottom: 7px; }
+    .sat-progress-bar { height: 8px; background: #e4ecf8; border-radius: 999px; overflow: hidden; }
+    .sat-progress-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, #2a67d0, #5aa8f8);
+      transition: width .4s ease;
+      animation: sat-shimmer 1.4s ease-in-out infinite;
+    }
+    @keyframes sat-shimmer {
+      0%,100% { opacity: 1; } 50% { opacity: .7; }
+    }
+    .sat-result {
+      border-radius: 12px; padding: 14px 16px; display: none;
+    }
+    .sat-result.ok { background: #eaf9f0; border: 1px solid #b2e5ce; }
+    .sat-result.err { background: #fff1f1; border: 1px solid #f5b8b8; }
+    .sat-result.nodata { background: #f4f7fb; border: 1px solid #d0dced; }
+    .sat-result.active { display: block; }
+    .sat-result-title { font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+    .sat-result.ok .sat-result-title { color: #1a7a54; }
+    .sat-result.err .sat-result-title { color: #a12929; }
+    .sat-result.nodata .sat-result-title { color: #4e6a8c; }
+    .sat-result-body { font-size: 12px; color: #4e6a8c; line-height: 1.55; }
+    .sat-modal-footer {
+      padding: 16px 22px; border-top: 1px solid #e4ecf8;
+      display: flex; gap: 10px; justify-content: flex-end; background: #f8fbff;
+    }
+    .sat-btn {
+      border-radius: 10px; padding: 10px 18px; font-weight: 800; font-size: 13px; cursor: pointer; border: 1px solid;
+      transition: opacity .15s, transform .1s;
+    }
+    .sat-btn:active { transform: scale(.97); }
+    .sat-btn.secondary { background: #fff; color: #4e6a8c; border-color: #d0dced; }
+    .sat-btn.primary {
+      background: linear-gradient(180deg, #2f73df, #265fbe);
+      color: #fff; border-color: #2360b8;
+    }
+    .sat-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .sat-jobs-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 10px; }
+    .sat-jobs-table th { background: #f0f5fc; color: #5a7099; font-size: 10px; text-transform: uppercase; letter-spacing: .07em; padding: 7px 9px; border-bottom: 1px solid #dce6f5; text-align: left; }
+    .sat-jobs-table td { padding: 7px 9px; border-bottom: 1px solid #edf2f8; color: #2a3d56; vertical-align: top; }
+    .sat-job-pill { display: inline-flex; border-radius: 999px; padding: 2px 8px; font-size: 10px; font-weight: 800; border: 1px solid; }
+    .sat-job-pill.COMPLETED { background: #e8f8f0; color: #1a7a54; border-color: #b2e5ce; }
+    .sat-job-pill.ERROR { background: #fff1f1; color: #a12929; border-color: #f5b8b8; }
+    .sat-job-pill.PROCESSING { background: #fff8ec; color: #9a6700; border-color: #f5d589; }
+    .sat-job-pill.CONNECTING,
+    .sat-job-pill.REQUESTED,
+    .sat-job-pill.VERIFYING,
+    .sat-job-pill.DOWNLOADING,
+    .sat-job-pill.IMPORTING { background: #eef4ff; color: #265fbe; border-color: #b9d1fa; }
+    .sat-job-pill.NO_DATA { background: #f4f7fb; color: #4e6a8c; border-color: #d0dced; }
+    .sat-repo-wrap { margin-top: 12px; border: 1px solid #e4ecf8; border-radius: 10px; max-height: 210px; overflow: auto; }
+    .sat-repo-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .sat-repo-table th { background: #f0f5fc; color: #5a7099; font-size: 10px; text-transform: uppercase; letter-spacing: .07em; padding: 7px 9px; border-bottom: 1px solid #dce6f5; text-align: left; }
+    .sat-repo-table td { padding: 7px 9px; border-bottom: 1px solid #edf2f8; color: #2a3d56; vertical-align: top; }
+    .sat-repo-row { cursor: pointer; }
+    .sat-repo-row:hover { background: #f6f9ff; }
+    .btn.sat-trigger {
+      background: linear-gradient(180deg, #1b3f82, #2a67d0);
+      color: #fff; border-color: #1e4fa0;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn.sat-trigger:hover { opacity: .9; }
+    .sat-bind-card { display: grid; grid-template-columns: 140px 1fr; gap: 22px; align-items: center; }
+    .sat-logo-mark { display: grid; place-items: center; min-height: 150px; }
+    .sat-logo-dots { display: grid; grid-template-columns: repeat(2, 24px); gap: 7px; justify-content: center; margin-bottom: 8px; }
+    .sat-logo-dots span { width: 24px; height: 24px; border-radius: 50%; background: #087fc4; }
+    .sat-logo-text { font-size: 32px; line-height: 1; font-weight: 900; letter-spacing: -.03em; color: #050505; text-align: center; }
+    .sat-progress-facts { display: grid; gap: 9px; }
+    .sat-progress-row { display: grid; grid-template-columns: 145px 1fr; gap: 12px; align-items: center; font-size: 13px; }
+    .sat-progress-row label { color: #5b6674; }
+    .sat-progress-row strong, .sat-progress-row span { color: #2a3340; font-weight: 700; }
+    .sat-progress-count { color: #2a3340; font-weight: 800; }
+    .sat-striped-track { height: 16px; background: #eef0f3; border-radius: 4px; overflow: hidden; border: 1px solid #e2e5ea; }
+    .sat-striped-fill { height: 100%; width: 0%; background: repeating-linear-gradient(45deg, #ffbd5b 0 10px, #ffc875 10px 20px); transition: width .3s ease; }
+    .sat-modal-small { color: #667b96; font-size: 12px; line-height: 1.4; }
+    .sat-modal-summary { border-top: 1px solid #e8eef7; padding-top: 12px; display: grid; gap: 6px; }
+    @media (max-width: 640px) { .sat-bind-card { grid-template-columns: 1fr; } .sat-progress-row { grid-template-columns: 1fr; gap: 3px; } }
+  </style>
+</head>
+<body>
+  <div class="shell" id="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="badge">ER</div>
+        <div class="brand-text"><strong>Global ERP</strong><span>Administracion</span></div>
+        <button id="toggleSidebar" class="toggle">«</button>
+      </div>
+      <nav class="nav">
+        <button onclick="switchTab('conciliacion')" class="active" id="tab-conciliacion"><span class="label">Conciliación CXP</span></button>
+        <button onclick="switchTab('ordenes')" id="tab-ordenes"><span class="label">Órdenes de Compra</span></button>
+        <button onclick="switchTab('recepciones')" id="tab-recepciones"><span class="label">Recepciones</span></button>
+        <button onclick="switchTab('facturas')" id="tab-facturas"><span class="label">Facturas</span></button>
+      </nav>
+    </aside>
+    <section>
+      <header class="topbar">
+        <div class="crumbs"><span>Compras</span><span>/</span><span>Cuentas por Pagar</span><span>/</span><b>Conciliacion CFDI</b></div>
+        <div id="healthPill" class="health"><span class="dot"></span><span id="healthText">Servidor Python: offline</span></div>
+      </header>
+      <main class="main">
+        <section class="panel compact-head">
+          <div class="head-row">
+            <h1>Conciliacion CXP</h1>
+            <div class="toolbar">
+              <button class="btn primary" id="runBtn">Ejecutar conciliacion</button>
+              <button class="btn" id="refreshBtn">Actualizar</button>
+              <button class="btn" id="pendingReportBtn">Reporte Pend. Recepción PDF</button>
+              <button class="btn sat-trigger" id="satDownloadBtn" onclick="openSatModal()">
+                ⬇ Centro SAT Facturas
+              </button>
+              <div class="import-menu-wrap">
+                <button class="btn primary" id="importBtn">Importar</button>
+                <div class="import-menu" id="importMenu">
+                  <button class="import-option" data-pick="ocCsvInput"><strong>Órdenes de Compra</strong><span>CSV o ZIP por partidas</span></button>
+                  <button class="import-option" data-pick="receiptCsvInput"><strong>Recepciones</strong><span>CSV o ZIP de mercancía recibida</span></button>
+                  <button class="import-option" data-pick="xmlInput"><strong>Facturas XML</strong><span>XML o ZIP CFDI</span></button>
+                  <button class="import-option" data-pick="supplierPdfInput"><strong>Facturas Proveedor</strong><span>PDF o ZIP con detección de OC</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="toolbar">
+            <input id="monthFilter" class="input" type="month" title="Filtrar por mes" style="max-width:160px">
+            <input id="fromDate" class="input" type="date" title="Desde" style="max-width:150px">
+            <input id="toDate" class="input" type="date" title="Hasta" style="max-width:150px">
+            <button class="btn" id="clearDateFilter">Limpiar fechas</button>
+          </div>
+          <input id="ocCsvInput" type="file" accept=".csv,.zip" multiple>
+          <input id="receiptCsvInput" type="file" accept=".csv,.zip" multiple>
+          <input id="xmlInput" type="file" accept=".xml,.zip" multiple>
+          <input id="supplierPdfInput" type="file" accept=".pdf,.zip" multiple>
+          <input id="docInput" type="file" accept=".pdf,.zip" multiple>
+        </section>
+
+        <!-- VISTA: CONCILIACION -->
+        <div id="view-conciliacion" class="view" style="display:block">
+
+        <section class="metrics">
+          <article class="metric clickable active" id="metric-total"><span>OC Totales</span><strong id="mTotal">0</strong></article>
+          <article class="metric clickable" id="metric-matched"><span>OC Conciliadas</span><strong id="mMatched">0</strong></article>
+          <article class="metric clickable" id="metric-partial"><span>Conciliado Parcial</span><strong id="mPartial">0</strong></article>
+          <article class="metric clickable" id="metric-no-receipt"><span>Conciliado Pendiente Recepción</span><strong id="mReceipt">0</strong></article>
+          <article class="metric clickable" id="metric-gap"><span>No Conciliado</span><strong id="mDiff">0</strong></article>
+        </section>
+
+        <section class="workspace">
+          <article class="panel">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Estatus</th>
+                    <th>OC</th>
+                    <th>Proveedor</th>
+                    <th>Total</th>
+                    <th>Facturas</th>
+                    <th>Recepcion</th>
+                    <th>Score</th>
+                  </tr>
+                </thead>
+                <tbody id="resultsBody"><tr><td colspan="7" class="mini">Sin datos.</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section class="imports">
+          <article class="panel">
+            <h3 style="margin:0;font-size:14px;color:#304766">Ordenes de Compra importadas</h3>
+            <div id="poList" class="list"></div>
+          </article>
+          <article class="panel">
+            <h3 style="margin:0;font-size:14px;color:#304766">Recepciones importadas</h3>
+            <div id="receiptList" class="list"></div>
+          </article>
+          <article class="panel">
+            <h3 style="margin:0;font-size:14px;color:#304766">Facturas importadas</h3>
+            <div id="invoiceList" class="list"></div>
+          </article>
+        </section>
+        </div>
+
+        <!-- VISTA: ORDENES DE COMPRA -->
+        <div id="view-ordenes" class="view" style="display:none">
+          <section class="workspace">
+            <article class="panel">
+              <div class="tab-filters">
+                <input id="poProviderFilter" class="input" placeholder="Filtrar proveedor (OC)">
+                <input id="poMinAmountFilter" class="input" type="number" min="0" step="0.01" placeholder="Importe mínimo">
+                <input id="poMaxAmountFilter" class="input" type="number" min="0" step="0.01" placeholder="Importe máximo">
+                <select id="poSortBy" class="select">
+                  <option value="date_desc">Fecha (nuevas primero)</option>
+                  <option value="date_asc">Fecha (antiguas primero)</option>
+                  <option value="provider_asc">Proveedor (A-Z)</option>
+                  <option value="provider_desc">Proveedor (Z-A)</option>
+                  <option value="amount_desc">Importe (mayor-menor)</option>
+                  <option value="amount_asc">Importe (menor-mayor)</option>
+                </select>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>OC</th>
+                      <th>Proveedor</th>
+                      <th>Total</th>
+                      <th>Facturas del Proveedor</th>
+                      <th>Estatus Conciliacion</th>
+                      <th>Estatus</th>
+                      <th>Fecha</th>
+                    </tr>
+                  </thead>
+                  <tbody id="poTableBody"><tr><td colspan="7" class="mini">Sin datos.</td></tr></tbody>
+                </table>
+              </div>
+            </article>
+            <aside class="side-stack">
+              <article class="doc-tag" id="fichaOC">
+                <h3 id="docTitleOC">Ficha rápida OC</h3>
+                <div class="doc-grid" id="docSummaryOC"><div class="mini">Selecciona una OC para visualizar detalles.</div></div>
+                <div class="actions">
+                  <button class="btn" onclick="openPreview(false)">Visualizar</button>
+                  <button class="btn" onclick="openPreview(true)">Imprimir</button>
+                  <button class="btn full" onclick="downloadPdf()">Descargar PDF</button>
+                </div>
+              </article>
+            </aside>
+          </section>
+        </div>
+
+        <!-- VISTA: RECEPCIONES -->
+        <div id="view-recepciones" class="view" style="display:none">
+          <section class="workspace">
+            <article class="panel">
+              <div class="tab-filters">
+                <input id="receiptProviderFilter" class="input" placeholder="Filtrar proveedor (Recepciones)">
+                <input id="receiptMinAmountFilter" class="input" type="number" min="0" step="0.01" placeholder="Importe mínimo">
+                <input id="receiptMaxAmountFilter" class="input" type="number" min="0" step="0.01" placeholder="Importe máximo">
+                <select id="receiptSortBy" class="select">
+                  <option value="date_desc">Fecha (nuevas primero)</option>
+                  <option value="date_asc">Fecha (antiguas primero)</option>
+                  <option value="provider_asc">Proveedor (A-Z)</option>
+                  <option value="provider_desc">Proveedor (Z-A)</option>
+                  <option value="amount_desc">Importe (mayor-menor)</option>
+                  <option value="amount_asc">Importe (menor-mayor)</option>
+                </select>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Recepción</th>
+                      <th>Proveedor</th>
+                      <th>OC Asociada</th>
+                      <th>Estatus Conciliacion</th>
+                      <th>Estatus</th>
+                      <th>Fecha</th>
+                    </tr>
+                  </thead>
+                  <tbody id="receiptTableBody"><tr><td colspan="6" class="mini">Sin datos.</td></tr></tbody>
+                </table>
+              </div>
+            </article>
+            <aside class="side-stack">
+              <article class="doc-tag" id="fichaRec">
+                <h3 id="docTitleRec">Ficha rápida Recepción</h3>
+                <div class="doc-grid" id="docSummaryRec"><div class="mini">Selecciona una recepción para visualizar detalles.</div></div>
+                <div class="actions">
+                  <button class="btn" onclick="openPreview(false)">Visualizar</button>
+                  <button class="btn" onclick="openPreview(true)">Imprimir</button>
+                  <button class="btn full" onclick="downloadPdf()">Descargar PDF</button>
+                </div>
+              </article>
+            </aside>
+          </section>
+        </div>
+
+        <!-- VISTA: FACTURAS -->
+        <div id="view-facturas" class="view" style="display:none">
+          <section class="workspace">
+            <article class="panel">
+              <section class="sat-inline-card" id="satCenter">
+                <div class="sat-inline-head">
+                  <div>
+                    <strong>Descarga Masiva SAT</strong>
+                    <span>Descarga recibidas o emitidas, actualiza por UUID y anexa todo al repositorio de Facturas.</span>
+                  </div>
+                  <div class="sat-inline-actions">
+                    <button class="btn sat-trigger" id="satRunBtn" onclick="runSatDownload()">⬇ Descargar SAT</button>
+                    <button class="btn" onclick="ensureSatCenterLoaded(true)">Actualizar SAT</button>
+                  </div>
+                </div>
+                <div id="satConfigPill" class="sat-config-pill warn">
+                  <div class="sat-config-dot"></div>
+                  <span id="satConfigText">Verificando configuración FIEL...</span>
+                </div>
+                <div class="sat-inline-form">
+                  <div class="sat-field">
+                    <label for="satRangeMode">Modo de descarga</label>
+                    <select id="satRangeMode">
+                      <option value="month">Mes completo</option>
+                      <option value="range">Rango de fechas</option>
+                    </select>
+                  </div>
+                  <div class="sat-field" id="satMonthWrap">
+                    <label for="satMonth">Mes</label>
+                    <input type="month" id="satMonth">
+                  </div>
+                  <div class="sat-field" id="satRangeWrap">
+                    <label for="satDateFrom">Rango</label>
+                    <div class="sat-field-row">
+                      <input type="date" id="satDateFrom">
+                      <input type="date" id="satDateTo">
+                    </div>
+                  </div>
+                  <div class="sat-field">
+                    <label for="satRequestType">Tipo de facturas</label>
+                    <select id="satRequestType">
+                      <option value="received">Recibidas (proveedores)</option>
+                      <option value="issued">Emitidas</option>
+                    </select>
+                  </div>
+                  <div class="sat-field">
+                    <label>&nbsp;</label>
+                    <button class="btn primary" style="width:100%" onclick="runSatDownload()">Ejecutar descarga</button>
+                  </div>
+                </div>
+                <p class="sat-inline-note">
+                  El SAT permite máximo <strong>31 días</strong> por solicitud. Cada descarga actualiza solo las facturas nuevas o cambiadas y conserva un repositorio permanente por UUID.
+                </p>
+                <div class="sat-progress-wrap" id="satProgressWrap">
+                  <div class="sat-progress-label" id="satProgressLabel">Preparando solicitud SAT...</div>
+                  <div class="sat-progress-bar"><div class="sat-progress-fill" id="satProgressFill"></div></div>
+                </div>
+                <div class="sat-result" id="satResult">
+                  <div class="sat-result-title" id="satResultTitle"></div>
+                  <div class="sat-result-body" id="satResultBody"></div>
+                </div>
+                <div class="sat-inline-split">
+                  <div class="sat-inline-pane">
+                    <div class="sat-inline-pane-head">
+                      <strong>Historial de descargas</strong>
+                      <button class="btn" onclick="loadSatJobs()">↻ Actualizar</button>
+                    </div>
+                    <div class="table-wrap">
+                      <table class="sat-jobs-table">
+                        <thead>
+                          <tr>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Período</th>
+                            <th>Estatus</th>
+                            <th>XMLs</th>
+                          </tr>
+                        </thead>
+                        <tbody id="satJobsBody"><tr><td colspan="5" style="color:#9aadbe;font-style:italic;padding:12px">Sin historial aún.</td></tr></tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="sat-inline-pane">
+                    <div class="sat-inline-pane-head">
+                      <strong>Repositorio SAT</strong>
+                      <button class="btn" onclick="loadSatRepository()">↻ Actualizar</button>
+                    </div>
+                    <div class="sat-repo-wrap">
+                      <table class="sat-repo-table">
+                        <thead>
+                          <tr>
+                            <th>Fecha SAT</th>
+                            <th>Factura</th>
+                            <th>Proveedor</th>
+                            <th>Importe</th>
+                            <th>Período</th>
+                          </tr>
+                        </thead>
+                        <tbody id="satRepoBody"><tr><td colspan="5" style="color:#9aadbe;font-style:italic;padding:12px">Sin facturas SAT en repositorio.</td></tr></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <div class="tab-filters">
+                <input id="invoiceProviderFilter" class="input" placeholder="Filtrar proveedor (Facturas)">
+                <input id="invoiceMinAmountFilter" class="input" type="number" min="0" step="0.01" placeholder="Importe mínimo">
+                <input id="invoiceMaxAmountFilter" class="input" type="number" min="0" step="0.01" placeholder="Importe máximo">
+                <select id="invoiceSortBy" class="select">
+                  <option value="date_desc">Fecha (nuevas primero)</option>
+                  <option value="date_asc">Fecha (antiguas primero)</option>
+                  <option value="provider_asc">Proveedor (A-Z)</option>
+                  <option value="provider_desc">Proveedor (Z-A)</option>
+                  <option value="amount_desc">Importe (mayor-menor)</option>
+                  <option value="amount_asc">Importe (menor-mayor)</option>
+                </select>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Folio / UUID</th>
+                      <th>Proveedor</th>
+                      <th>Total</th>
+                      <th>Moneda</th>
+                      <th>Origen</th>
+                      <th>Actualización SAT</th>
+                      <th>Estatus Conciliacion</th>
+                      <th>Fecha</th>
+                    </tr>
+                  </thead>
+                  <tbody id="invoiceTableBody"><tr><td colspan="8" class="mini">Sin datos.</td></tr></tbody>
+                </table>
+              </div>
+            </article>
+            <aside class="side-stack">
+              <article class="doc-tag" id="fichaFac">
+                <h3 id="docTitleFac">Ficha rápida Factura</h3>
+                <div class="doc-grid" id="docSummaryFac"><div class="mini">Selecciona una factura para visualizar detalles.</div></div>
+                <div class="actions">
+                  <button class="btn" onclick="openPreview(false)">Visualizar</button>
+                  <button class="btn" onclick="openPreview(true)">Imprimir</button>
+                  <button class="btn full" onclick="downloadPdf()">Descargar PDF</button>
+                </div>
+              </article>
+            </aside>
+          </section>
+        </div>
+      </main>
+    </section>
+  </div>
+  <aside class="side-sheet" id="contextSheet" aria-hidden="true">
+    <div class="side-sheet-head">
+      <strong id="sheetModeLabel">Ficha</strong>
+      <button class="close-sheet" id="closeSheetBtn">×</button>
+    </div>
+    <div class="sheet-scroll">
+      <div class="sheet-company">
+        <h3 id="sheetTitle">Selecciona un registro</h3>
+        <div class="rfc" id="sheetRfc">RFC: -</div>
+      </div>
+      <div class="sheet-amount">
+        <strong id="sheetAmount">$0.00</strong>
+        <span id="sheetAmountLabel">Importe Total (MXN)</span>
+      </div>
+      <div class="sheet-status-band audit" id="sheetBand">
+        <strong id="sheetBandTitle">Sin selección</strong>
+        <span id="sheetBandSubtitle">Elige una OC, factura o recepción desde la tabla.</span>
+      </div>
+      <div class="sheet-section">
+        <h4 id="sheetSectionTitle">Datos del documento</h4>
+        <div class="sheet-facts" id="sheetFacts">
+          <div class="sheet-row"><label>Estado</label><value>Esperando selección</value></div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-actions">
+      <button class="sheet-btn" id="sheetViewBtn">Ver</button>
+      <button class="sheet-btn" id="sheetPrintBtn">Imprimir</button>
+      <button class="sheet-btn primary" id="sheetPdfBtn">PDF</button>
+    </div>
+  </aside>
+  <div class="sat-modal-overlay" id="satDownloadModal" aria-hidden="true">
+    <section class="sat-modal" role="dialog" aria-modal="true" aria-labelledby="satModalTitle">
+      <div class="sat-modal-header">
+        <div class="sat-modal-icon">SAT</div>
+        <div class="sat-modal-title">
+          <strong id="satModalTitle">Descarga de CFDIs del SAT</strong>
+          <span id="satModalSubtitle">Preparando solicitud</span>
+        </div>
+        <button class="sat-modal-close" type="button" onclick="closeSatProgressModal()">×</button>
+      </div>
+      <div class="sat-modal-body">
+        <div class="sat-bind-card">
+          <div class="sat-logo-mark">
+            <div>
+              <div class="sat-logo-dots"><span></span><span></span><span></span><span></span></div>
+              <div class="sat-logo-text">SAT</div>
+            </div>
+          </div>
+          <div class="sat-progress-facts">
+            <div class="sat-progress-row"><label>Cuenta</label><strong id="satModalAccount">Facturas CFDI BAJ100903KC6</strong></div>
+            <div class="sat-progress-row"><label>Periodo</label><span id="satModalPeriod">-</span></div>
+            <div class="sat-progress-row"><label>Última actualización</label><span id="satModalUpdated">-</span></div>
+            <div class="sat-progress-row"><label>Estado</label><span id="satModalStatus">Esperando solicitud</span></div>
+            <div class="sat-progress-row"><label>Descarga</label><span class="sat-progress-count" id="satModalCount">0 de 0</span></div>
+            <div class="sat-striped-track"><div class="sat-striped-fill" id="satModalProgressFill"></div></div>
+          </div>
+        </div>
+        <div class="sat-modal-summary">
+          <div class="sat-modal-small" id="satModalMessage">La descarga se ejecutará en segundo plano y el repositorio se actualizará por UUID.</div>
+          <div class="sat-result" id="satModalResult">
+            <div class="sat-result-title" id="satModalResultTitle"></div>
+            <div class="sat-result-body" id="satModalResultBody"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sat-modal-footer">
+        <button class="sat-btn secondary" type="button" onclick="closeSatProgressModal()">Cerrar</button>
+        <button class="sat-btn primary" id="satModalRefreshBtn" type="button" onclick="loadSatJobs()">Actualizar</button>
+      </div>
+    </section>
+  </div>
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <script>
+    if (window.location.protocol === "file:") {
+      window.location.href = "http://127.0.0.1:5070/";
+    }
+    const shell = document.getElementById("shell");
+    const toastWrap = document.getElementById("toastWrap");
+    const state = {
+      rows: [],
+      imported: { purchase_orders: [], receipts: [], invoices: [], supplier_invoice_pdfs: [] },
+      sat_repository: [],
+      sat_jobs: [],
+      satCenterReady: false,
+      satActiveJobId: null,
+      selectedDoc: null,
+      docCache: {},
+      auditCache: {},
+      metricFilter: "all",
+      expandedPoIds: new Set(),
+      currentSheetAction: "audit",
+      moduleFilters: {
+        po: { provider: "", minAmount: "", maxAmount: "", sortBy: "date_desc" },
+        receipt: { provider: "", minAmount: "", maxAmount: "", sortBy: "date_desc" },
+        invoice: { provider: "", minAmount: "", maxAmount: "", sortBy: "date_desc" },
+      },
+    };
+
+    function toast(message, type = "") {
+      const item = document.createElement("div");
+      item.className = `toast ${type}`.trim();
+      item.textContent = message;
+      toastWrap.appendChild(item);
+      setTimeout(() => item.remove(), 5000);
+    }
+    function authHeaders(extra = {}) {
+      const apiKey = localStorage.getItem("cxp_api_key") || "";
+      return apiKey ? { ...extra, "X-API-Key": apiKey } : extra;
+    }
+    async function getJson(path, options = {}) {
+      const response = await fetch(path, { ...options, headers: authHeaders(options.headers || {}) });
+      if (response.status === 401) {
+        const key = prompt("Clave de acceso de Cuentas por Pagar");
+        if (key) { localStorage.setItem("cxp_api_key", key); return getJson(path, options); }
+      }
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.error || "Error de servidor");
+      return body;
+    }
+    async function getJsonSafe(path, fallback) {
+      try {
+        return await getJson(path);
+      } catch (_) {
+        return fallback;
+      }
+    }
+    function money(value, currency) {
+      return new Intl.NumberFormat("es-MX", { style: "currency", currency: currency || "MXN", minimumFractionDigits: 2 }).format(value || 0);
+    }
+    function statusLabel(status) {
+      return ({
+        CONCILIADO: "Conciliado",
+        CONCILIADO_PARCIAL: "Conciliado parcial",
+        CONCILIADO_PENDIENTE_RECEPCION: "Conciliado pendiente recepción",
+        NO_CONCILIADO: "No conciliado"
+      }[status] || status);
+    }
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
+    }
+    function normalizeText(value) {
+      return String(value || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+    function normalizeRfc(value) {
+      return String(value || "").toUpperCase().replace(/\s+/g, "");
+    }
+    function isRealRfc(value) {
+      const rfc = normalizeRfc(value);
+      if (!rfc) return false;
+      if (["XAXX010101000", "XEXX010101000", "EKU9003173C9", "BAJ100903KC6"].includes(rfc)) return false;
+      return /^[A-Z&Ñ]{3,4}\d{6}[A-Z0-9]{3}$/.test(rfc);
+    }
+    function normalizeSupplierKey(value) {
+      const clean = normalizeText(value).replace(/[^a-z0-9& ]+/g, " ");
+      const noise = new Set(["sa", "de", "cv", "sadecv", "s", "a", "c", "v", "the", "group", "holding", "holdings", "corp", "corporativo", "company", "co", "inc", "llc", "ltd"]);
+      return clean
+        .split(/\s+/)
+        .filter((x) => x && !noise.has(x))
+        .join(" ");
+    }
+    function supplierNamesSimilar(a, b) {
+      const ak = normalizeSupplierKey(a);
+      const bk = normalizeSupplierKey(b);
+      if (!ak || !bk) return false;
+      return ak === bk || ak.includes(bk) || bk.includes(ak);
+    }
+    function supplierMatch(leftName, leftRfc, rightName, rightRfc) {
+      const l = normalizeRfc(leftRfc);
+      const r = normalizeRfc(rightRfc);
+      if (isRealRfc(l) && isRealRfc(r)) return l === r;
+      return supplierNamesSimilar(leftName, rightName);
+    }
+    function rfcStrictMatch(leftRfc, rightRfc) {
+      const left = normalizeRfc(leftRfc);
+      const right = normalizeRfc(rightRfc);
+      return isRealRfc(left) && isRealRfc(right) && left === right;
+    }
+    function safeNum(value) {
+      const n = Number(value);
+      return Number.isFinite(n) ? n : 0;
+    }
+    function dateSortKey(rawDate) {
+      const d = parseDateOnly(rawDate);
+      return d || "0000-00-00";
+    }
+
+    function parseDateOnly(raw) {
+      const value = (raw || "").trim();
+      if (!value) return null;
+      const datePart = value.includes("T") ? value.split("T")[0] : value.split(" ")[0];
+      if (/^\d{4}-\d{2}-\d{2}$/.test(datePart)) return datePart;
+      if (/^\d{2}\/\d{2}\/\d{4}$/.test(datePart)) {
+        const [dd, mm, yyyy] = datePart.split("/");
+        return `${yyyy}-${mm}-${dd}`;
+      }
+      return null;
+    }
+
+    function withinDateFilter(rawDate) {
+      const normalized = parseDateOnly(rawDate);
+      if (!normalized) return true;
+      const month = document.getElementById("monthFilter").value;
+      const from = document.getElementById("fromDate").value;
+      const to = document.getElementById("toDate").value;
+      if (month && normalized.slice(0, 7) !== month) return false;
+      if (from && normalized < from) return false;
+      if (to && normalized > to) return false;
+      return true;
+    }
+    function documentPreviewHtml(doc) {
+      const rows = (doc.items || []).map((it) => `<tr><td>${esc(it.item_code || "")}</td><td style="text-align:center">${Number(it.qty || 0).toFixed(2)}</td><td style="text-align:center">${doc.kind === 'receipt' ? 'PZA' : 'Pieza'}</td><td style="text-align:center">${esc(it.description || "")}</td><td style="text-align:center">${Number(it.unit_price || 0).toFixed(2)}</td><td style="text-align:center">$0.00</td><td style="text-align:right">${Number(it.amount || 0).toFixed(2)}</td></tr>`).join("");
+      const docLabel = doc.kind === "po" ? "Orden de compra" : doc.kind === "receipt" ? "Recepción de Mercancia" : "Factura";
+      let total_val = Number(doc.total || 0);
+      let subtotal = doc.kind === 'receipt' ? total_val : total_val / 1.16;
+      let iva = doc.kind === 'receipt' ? total_val * 0.16 : total_val - subtotal;
+      if (doc.kind === 'receipt') total_val = subtotal + iva;
+
+      return `
+<!doctype html><html><head><meta charset="utf-8"><title>${esc(doc.number || doc.id)}</title><style>
+body{font-family:Arial,sans-serif;color:#333;margin:40px; font-size:12px}
+.header{display:flex; justify-content:space-between; margin-bottom:20px;}
+.logo-area{font-size:32px; font-weight:bold; color:#000;}
+.logo-area span{font-size:12px; color:#0096C7; display:block; margin-top:-5px;}
+.doc-info{text-align:right; font-size:11px;}
+.doc-title{background:#0096C7; color:#fff; padding:6px 20px; font-size:16px; margin-bottom:10px; display:inline-block;}
+.blocks{display:flex; gap:20px; margin-bottom:20px;}
+.block{background:#F2F2F2; padding:15px; flex:1;}
+.block-title{color:#0096C7; font-size:14px; margin-bottom:10px;}
+.grid-2{display:grid; grid-template-columns:120px 1fr; gap:5px; font-size:11px;}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:11px}
+th,td{border-bottom:1px solid #ddd;padding:8px;}
+th{background:#0096C7;color:#fff; text-align:center}
+.totals{display:flex; justify-content:space-between; margin-top:20px; align-items:flex-start;}
+.total-box{background:#F2F2F2; padding:15px; width:220px;}
+.total-row{display:flex; justify-content:space-between; margin-bottom:5px;}
+.total-row.final{color:#0096C7; font-weight:bold; font-size:13px; margin-top:10px;}
+.notas{background:#F2F2F2; padding:10px; margin-top:30px;}
+.notas-title{color:#0096C7; font-size:12px; margin-bottom:5px;}
+</style></head><body>
+<div class="header">
+  <div class="logo-area">BAJANET<span>SOLUCIONES TECNOLÓGICAS</span></div>
+  <div class="doc-info">
+    <div class="doc-title">${esc(docLabel)} ${esc(doc.number || "-")}</div>
+    BAJANET<br>RFC: BAJ100903KC6<br>Tel.: 6643314515<br>Monterrey, Nuevo León, México
+  </div>
+</div>
+<div class="blocks">
+  <div class="block">
+    <div class="block-title">Proveedor</div>
+    ${esc(doc.supplier_name || "-")}<br>
+    RFC: ${esc(doc.supplier_rfc || "-")}
+  </div>
+  <div class="block grid-2">
+    <b>${doc.kind === 'receipt' ? 'Fecha de creación:' : 'Elaborado por:'}</b><span>${doc.kind === 'receipt' ? esc(doc.date) : 'Alvaro Rivera Petriz ('+esc(doc.date)+')'}</span>
+    <b>${doc.kind === 'receipt' ? 'Elaborado Por:' : 'Aprobado por:'}</b><span>${doc.kind === 'receipt' ? 'Alvaro Rivera Petriz ('+esc(doc.date)+')' : 'Alvaro Rivera Petriz ('+esc(doc.date)+')'}</span>
+    <b>Estatus:</b><span>${esc(doc.status || "Aprobada")}</span>
+    <b>Almacén:</b><span>${esc(doc.source || "PROYECTOS")}</span>
+  </div>
+</div>
+<table><thead><tr><th>Cód.</th><th>Cantidad</th><th>Unidad</th><th>Descripción</th><th>Precio Unitario</th><th>Descuento</th><th style="text-align:right">Importe</th></tr></thead><tbody>${rows || '<tr><td colspan="7">Sin partidas</td></tr>'}</tbody></table>
+<div class="totals">
+  <div style="font-size:11px;">
+    Documento: ${esc(docLabel)} - ${esc(doc.number || "-")}<br>
+    Fecha Documento: ${esc(doc.date || "-")}<br>
+    Vencimiento: ${esc(doc.date || "-")}<br><br>
+    Total en letra: TOTAL APROXIMADO EN ${esc(doc.currency || "MXN")}
+  </div>
+  <div class="total-box">
+    <div class="total-row"><span>Subtotal:</span><span>$${subtotal.toFixed(2)}</span></div>
+    <div class="total-row"><span>Descuento:</span><span>$0.00</span></div>
+    <div class="total-row"><span>I.V.A.:</span><span>$${iva.toFixed(2)}</span></div>
+    <div class="total-row final"><span>Total:</span><span>$${total_val.toFixed(2)}</span></div>
+  </div>
+</div>
+<div class="notas">
+  <div class="notas-title">Notas</div>
+  <div style="font-size:10px">${doc.kind === 'receipt' ? 'RECIBIDO POR ALMACEN' : 'RL AUTORIZADO'}</div>
+</div>
+</body></html>`;
+    }
+
+    function setSheetOpen(open) {
+      const sheet = document.getElementById("contextSheet");
+      sheet.classList.toggle("open", !!open);
+      sheet.setAttribute("aria-hidden", open ? "false" : "true");
+    }
+    function renderSheetFacts(rows) {
+      const root = document.getElementById("sheetFacts");
+      root.innerHTML = rows.map((row) => `
+        <div class="sheet-row">
+          <label>${esc(row.label)}</label>
+          <value class="${row.small ? "small" : ""}">${esc(row.value)}</value>
+        </div>
+      `).join("");
+    }
+    function updateSheetButtons(mode, hasDocument = true) {
+      state.currentSheetAction = mode;
+      document.getElementById("sheetViewBtn").disabled = !hasDocument;
+      document.getElementById("sheetPrintBtn").disabled = !hasDocument;
+      document.getElementById("sheetPdfBtn").disabled = !hasDocument || mode === "audit";
+    }
+    function renderAuditSheet(audit) {
+      const a = audit.arguments || {};
+      const s = audit.summary || {};
+      const d = s.details || {};
+      document.getElementById("sheetModeLabel").textContent = "Auditoría";
+      document.getElementById("sheetTitle").textContent = `OC ${s.oc_number || "-"}`;
+      document.getElementById("sheetRfc").textContent = `RFC: ${s.supplier_rfc || "-"}`;
+      document.getElementById("sheetAmount").textContent = money(a.po_amount || s.total || 0, s.currency || "MXN");
+      document.getElementById("sheetAmountLabel").textContent = "Importe Total (MXN)";
+      document.getElementById("sheetBand").className = "sheet-status-band audit";
+      document.getElementById("sheetBandTitle").textContent = statusLabel(s.status || "");
+      document.getElementById("sheetBandSubtitle").textContent = d.alert || "Revisión de conciliación.";
+      document.getElementById("sheetSectionTitle").textContent = "Datos de conciliación";
+      renderSheetFacts([
+        { label: "Proveedor", value: s.supplier_name || "-" },
+        { label: "OC", value: s.oc_number || "-" },
+        { label: "Regla", value: d.rule || "-" },
+        { label: "Factura", value: ((audit.invoices || []).map((x) => x.folio || x.uuid).join(", ")) || "sin relacion", small: true },
+        { label: "Recepción", value: ((audit.receipts || []).map((x) => x.receipt_number).join(", ")) || "sin relacion", small: true },
+        { label: "Score", value: `${Number(s.score || 0).toFixed(0)}%` },
+        { label: "Monto facturas", value: money(a.invoice_amount || 0, s.currency || "MXN") },
+        { label: "Monto recepciones", value: money(a.receipt_amount || 0, s.currency || "MXN") },
+      ]);
+      updateSheetButtons("audit", false);
+      setSheetOpen(true);
+    }
+    function renderDocumentSheet(doc, mode) {
+      const kindLabel = doc.kind === "po" ? "Orden de compra" : doc.kind === "receipt" ? "Recepción" : "Factura";
+      const bandClass = mode === "po" ? "po" : mode === "receipt" ? "receipt" : "invoice";
+      document.getElementById("sheetModeLabel").textContent = kindLabel;
+      document.getElementById("sheetTitle").textContent = doc.supplier_name || kindLabel;
+      document.getElementById("sheetRfc").textContent = `RFC: ${doc.supplier_rfc || "-"}`;
+      document.getElementById("sheetAmount").textContent = money(doc.total || 0, doc.currency || "MXN");
+      document.getElementById("sheetAmountLabel").textContent = `Importe Total (${doc.currency || "MXN"})`;
+      document.getElementById("sheetBand").className = `sheet-status-band ${bandClass}`;
+      document.getElementById("sheetBandTitle").textContent = doc.kind === "invoice" ? "Ingreso" : (doc.status || kindLabel);
+      document.getElementById("sheetBandSubtitle").textContent = doc.kind === "invoice" ? "Tipo de comprobante" : (doc.source || "Documento");
+      document.getElementById("sheetSectionTitle").textContent = doc.kind === "invoice" ? "Datos del comprobante" : "Datos del documento";
+      renderSheetFacts([
+        { label: doc.kind === "invoice" ? "Serie/Folio" : doc.kind === "receipt" ? "Recepción" : "Orden", value: doc.number || doc.id || "-" },
+        { label: "Fecha", value: doc.date || "-" },
+        { label: "Método Pago", value: doc.payment_method || "-", small: true },
+        { label: "Forma Pago", value: doc.payment_form || "-", small: true },
+        { label: "Moneda", value: doc.currency || "MXN" },
+        { label: doc.kind === "invoice" ? "UUID" : "Origen", value: doc.uuid || doc.source || "-", small: true },
+        { label: "Proveedor", value: doc.supplier_name || "-", small: true },
+        { label: "Estatus", value: doc.status || "-" },
+      ]);
+      updateSheetButtons(mode, true);
+      setSheetOpen(true);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      document.querySelectorAll('.view').forEach(v => v.style.display = 'none');
+      document.getElementById('view-' + tabId).style.display = 'block';
+      if (tabId === "facturas") {
+        ensureSatCenterLoaded().catch(() => {
+          // SAT no debe bloquear la navegación principal del módulo.
+        });
+      }
+    }
+
+    function filterRows(rows) {
+      const metricFiltered = rows.filter((r) => {
+        if (state.metricFilter === "matched") return r.status === "CONCILIADO";
+        if (state.metricFilter === "partial") return r.status === "CONCILIADO_PARCIAL";
+        if (state.metricFilter === "no_receipt") return r.status === "CONCILIADO_PENDIENTE_RECEPCION";
+        if (state.metricFilter === "gap") return r.status === "NO_CONCILIADO";
+        return true;
+      }).filter((r) => withinDateFilter(r.po_created_at));
+      return metricFiltered;
+    }
+
+    function renderRows() {
+      const rows = filterRows(state.rows);
+      document.getElementById("mTotal").textContent = rows.length;
+      document.getElementById("mMatched").textContent = rows.filter((r) => r.status === "CONCILIADO").length;
+      document.getElementById("mPartial").textContent = rows.filter((r) => r.status === "CONCILIADO_PARCIAL").length;
+      document.getElementById("mReceipt").textContent = rows.filter((r) => r.status === "CONCILIADO_PENDIENTE_RECEPCION").length;
+      document.getElementById("mDiff").textContent = rows.filter((r) => r.status === "NO_CONCILIADO").length;
+
+      const tbody = document.getElementById("resultsBody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="mini">No se encontraron registros con ese criterio.</td></tr>`;
+        return;
+      }
+      const reconciledInvoiceUuids = new Set();
+      (state.rows || []).forEach((row) => (row.invoice_uuids || []).forEach((uuid) => {
+        if (uuid) reconciledInvoiceUuids.add(String(uuid));
+      }));
+      const supplierPdfInvoices = (state.supplier_invoice_pdfs || state.imported.supplier_invoice_pdfs || []);
+
+      tbody.innerHTML = rows.flatMap((r) => {
+        const poId = r.purchase_order_id || "";
+        const expanded = state.expandedPoIds.has(poId);
+        const xmlInvoices = (state.full_invoices || [])
+          .filter((inv) => rfcStrictMatch(r.supplier_rfc, inv.supplier_rfc))
+          .filter((inv) => !reconciledInvoiceUuids.has(String(inv.uuid || "")))
+          .map((inv) => ({ type: "xml", id: inv.uuid, folio: inv.folio || inv.uuid, date: inv.issued_at || inv.created_at, total: inv.total, currency: inv.currency || "MXN" }));
+        const pdfInvoices = supplierPdfInvoices
+          .filter((inv) => rfcStrictMatch(r.supplier_rfc, inv.supplier_rfc))
+          .filter((inv) => !inv.matched_purchase_order_id)
+          .map((inv) => ({ type: "pdf", id: inv.id, folio: inv.invoice_number || inv.filename || "PDF", date: inv.invoice_date || inv.created_at, total: inv.total, currency: inv.currency || "MXN" }));
+        const childInvoices = [...xmlInvoices, ...pdfInvoices].sort((a, b) => dateSortKey(b.date).localeCompare(dateSortKey(a.date)));
+        const mainRow = `
+        <tr class="result-main-row ${expanded ? "is-expanded" : ""}" onclick="togglePoInvoices('${esc(poId)}')">
+          <td><span class="pill ${esc(r.status)}">${esc(statusLabel(r.status))}</span></td>
+          <td><strong>${esc(r.oc_number || "Sin OC")}</strong><br><span class="mini">${esc(poId || "-")}</span></td>
+          <td><strong>${esc(r.supplier_name || "-")}</strong><br><span class="mini">${esc(r.supplier_rfc || "-")}</span></td>
+          <td>${esc(money(r.total, r.currency))}</td>
+          <td>${esc(String(r.invoice_count || 0))}<br><span class="mini">${esc(r.invoice_relation || "sin relacion")}</span></td>
+          <td>${esc(String(r.receipt_count || 0))}<br><span class="mini">${esc(r.receipt_relation || "sin relacion")}</span></td>
+          <td>${Number(r.score || 0).toFixed(0)}%</td>
+        </tr>`;
+        if (!expanded) return [mainRow];
+        const childRows = childInvoices.length
+          ? childInvoices.map((inv) => `
+            <tr class="invoice-child-row">
+              <td colspan="7" class="child-cell">
+                <div class="child-invoice" onclick="event.stopPropagation(); ${inv.type === "xml" ? `openInvoiceSheet('${esc(inv.id)}')` : `openSupplierPdfSheet('${esc(inv.id)}')`}">
+                  <div><div class="child-title">${esc(inv.type === "xml" ? "XML" : "PDF")} ${esc(inv.folio || "-")}</div><div class="child-meta">${esc(r.supplier_rfc || "-")}</div></div>
+                  <div><div class="child-meta">Fecha</div><strong>${esc((inv.date || "-").split(" ")[0])}</strong></div>
+                  <div><div class="child-meta">Importe</div><strong>${esc(money(inv.total, inv.currency))}</strong></div>
+                  <div><div class="child-meta">Estatus</div><strong>No conciliada</strong></div>
+                </div>
+              </td>
+            </tr>`)
+          : [`<tr class="invoice-child-row"><td colspan="7"><div class="child-empty">Sin facturas no conciliadas para este RFC.</div></td></tr>`];
+        return [mainRow, ...childRows];
+      }).join("");
+    }
+
+    function togglePoInvoices(poId) {
+      if (!poId) return;
+      if (state.expandedPoIds.has(poId)) state.expandedPoIds.delete(poId);
+      else state.expandedPoIds.add(poId);
+      renderRows();
+    }
+    window.togglePoInvoices = togglePoInvoices;
+
+    function setMetricFilter(filter) {
+      state.metricFilter = filter;
+      const map = {
+        "all": "metric-total",
+        "matched": "metric-matched",
+        "partial": "metric-partial",
+        "no_receipt": "metric-no-receipt",
+        "gap": "metric-gap",
+      };
+      ["metric-total", "metric-matched", "metric-partial", "metric-no-receipt", "metric-gap"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("active");
+      });
+      const activeId = map[filter] || "metric-total";
+      const activeEl = document.getElementById(activeId);
+      if (activeEl) activeEl.classList.add("active");
+      renderRows();
+    }
+
+    function renderImported() {
+      const poList = document.getElementById("poList");
+      const filteredPo = (state.imported.purchase_orders || []).filter((po) => withinDateFilter(po.created_at));
+      poList.innerHTML = filteredPo.length
+        ? filteredPo.slice(0, 10).map((po) => `<div class="item" onclick="switchTab('ordenes'); selectDocModule('po', '${esc(po.id)}')"><b>${esc(po.oc_number || "-")}</b>${esc(po.supplier_name || "-")}<br>${esc(money(po.total_amount, po.currency))}</div>`).join("")
+        : `<div class="mini">Sin OC importadas.</div>`;
+      const receiptList = document.getElementById("receiptList");
+      const filteredReceipt = (state.imported.receipts || []).filter((r) => withinDateFilter(r.received_at));
+      receiptList.innerHTML = filteredReceipt.length
+        ? filteredReceipt.slice(0, 10).map((r) => `<div class="item" onclick="switchTab('recepciones'); selectDocModule('receipt', '${esc(r.id)}')"><b>${esc(r.receipt_number || "-")}</b>${esc(r.supplier_name || "-")}<br>OC: ${esc(r.oc_number || "Sin vinculo")}</div>`).join("")
+        : `<div class="mini">Sin recepciones importadas.</div>`;
+      const invoiceList = document.getElementById("invoiceList");
+      const filteredInvoice = (state.imported.invoices || []).filter((i) => withinDateFilter(i.issued_at || i.created_at));
+      invoiceList.innerHTML = filteredInvoice.length
+        ? filteredInvoice.slice(0, 10).map((i) => `<div class="item" onclick="switchTab('facturas'); selectDocModule('invoice', '${esc(i.uuid)}')"><b>${esc(i.folio || i.uuid || "-")}</b>${esc(i.supplier_name || "-")}<br>${esc(money(i.total, i.currency))}</div>`).join("")
+        : `<div class="mini">Sin facturas importadas.</div>`;
+    }
+
+    function renderModules() {
+      const statusByPoId = new Map();
+      const statusByReceiptId = new Map();
+      const statusByInvoiceUuid = new Map();
+      (state.rows || []).forEach((r) => {
+        if (r.purchase_order_id) statusByPoId.set(r.purchase_order_id, r.status);
+        (r.receipt_ids || []).forEach((rid) => {
+          if (!statusByReceiptId.has(rid) || r.status === "CONCILIADO") statusByReceiptId.set(rid, r.status);
+        });
+        (r.invoice_uuids || []).forEach((uid) => {
+          if (!statusByInvoiceUuid.has(uid) || r.status === "CONCILIADO") statusByInvoiceUuid.set(uid, r.status);
+        });
+      });
+
+      const xmlInvoicesAll = (state.full_invoices || []).slice();
+      const pdfInvoicesAll = (state.imported.supplier_invoice_pdfs || []).slice();
+      const satRepoByUuid = new Map((state.sat_repository || []).map((row) => [String(row.invoice_uuid || ""), row]));
+
+      const poFilter = state.moduleFilters.po;
+      const receiptFilter = state.moduleFilters.receipt;
+      const invoiceFilter = state.moduleFilters.invoice;
+
+      const filteredPo = (state.full_pos || [])
+        .filter((po) => withinDateFilter(po.created_at))
+        .filter((po) => {
+          const providerOk = !poFilter.provider || normalizeText(po.supplier_name || "").includes(normalizeText(poFilter.provider));
+          const amount = safeNum(po.total_amount);
+          const minOk = poFilter.minAmount === "" || amount >= safeNum(poFilter.minAmount);
+          const maxOk = poFilter.maxAmount === "" || amount <= safeNum(poFilter.maxAmount);
+          return providerOk && minOk && maxOk;
+        });
+      const filteredReceipts = (state.full_receipts || [])
+        .filter((r) => withinDateFilter(r.received_at))
+        .filter((r) => {
+          const providerOk = !receiptFilter.provider || normalizeText(r.supplier_name || "").includes(normalizeText(receiptFilter.provider));
+          const amount = safeNum(r.total_amount);
+          const minOk = receiptFilter.minAmount === "" || amount >= safeNum(receiptFilter.minAmount);
+          const maxOk = receiptFilter.maxAmount === "" || amount <= safeNum(receiptFilter.maxAmount);
+          return providerOk && minOk && maxOk;
+        });
+      const filteredInvoices = (state.full_invoices || [])
+        .filter((i) => withinDateFilter(i.issued_at || i.created_at))
+        .filter((i) => {
+          const providerOk = !invoiceFilter.provider || normalizeText(i.supplier_name || "").includes(normalizeText(invoiceFilter.provider));
+          const amount = safeNum(i.total);
+          const minOk = invoiceFilter.minAmount === "" || amount >= safeNum(invoiceFilter.minAmount);
+          const maxOk = invoiceFilter.maxAmount === "" || amount <= safeNum(invoiceFilter.maxAmount);
+          return providerOk && minOk && maxOk;
+        });
+
+      const sortRows = (rows, cfg, amountKey, dateKey, providerKey) => {
+        const items = rows.slice();
+        items.sort((a, b) => {
+          if (cfg.sortBy === "provider_asc") return normalizeText(a[providerKey]).localeCompare(normalizeText(b[providerKey]));
+          if (cfg.sortBy === "provider_desc") return normalizeText(b[providerKey]).localeCompare(normalizeText(a[providerKey]));
+          if (cfg.sortBy === "amount_asc") return safeNum(a[amountKey]) - safeNum(b[amountKey]);
+          if (cfg.sortBy === "amount_desc") return safeNum(b[amountKey]) - safeNum(a[amountKey]);
+          if (cfg.sortBy === "date_asc") return dateSortKey(a[dateKey] || a.created_at).localeCompare(dateSortKey(b[dateKey] || b.created_at));
+          return dateSortKey(b[dateKey] || b.created_at).localeCompare(dateSortKey(a[dateKey] || a.created_at));
+        });
+        return items;
+      };
+
+      const poRows = sortRows(filteredPo, poFilter, "total_amount", "created_at", "supplier_name");
+      const receiptRows = sortRows(filteredReceipts, receiptFilter, "total_amount", "received_at", "supplier_name");
+      const invoiceRows = sortRows(filteredInvoices, invoiceFilter, "total", "issued_at", "supplier_name");
+
+      const poBody = document.getElementById("poTableBody");
+      poBody.innerHTML = poRows.length
+        ? poRows.map((po) => {
+          const supplierXmlAll = xmlInvoicesAll.filter((inv) =>
+            supplierMatch(po.supplier_name || "", po.supplier_rfc || "", inv.supplier_name || "", inv.supplier_rfc || "")
+          );
+          const supplierPdfAll = pdfInvoicesAll.filter((inv) =>
+            supplierMatch(po.supplier_name || "", po.supplier_rfc || "", inv.supplier_name || "", inv.supplier_rfc || "")
+          );
+          const supplierXml = supplierXmlAll.slice(0, 5);
+          const supplierPdf = supplierPdfAll.slice(0, 5);
+          const xmlBadges = supplierXml.map((inv) => `<span class="mini-tag">${esc(inv.folio || inv.uuid || "-")}</span>`).join("");
+          const pdfBadges = supplierPdf.map((inv) => {
+            const ocHint = inv.detected_oc_number || inv.oc_number || "OC no detectada";
+            return `<span class="mini-tag">PDF:${esc(inv.invoice_number || inv.filename || "-")} (${esc(ocHint)})</span>`;
+          }).join("");
+          const noInv = !supplierXml.length && !supplierPdf.length;
+          const supplierInfoHtml = noInv
+            ? `<span class="mini">Sin facturas detectadas para este proveedor.</span>`
+            : `${xmlBadges}${pdfBadges}<div class="mini">XML: ${supplierXmlAll.length} | PDF: ${supplierPdfAll.length}</div>`;
+          return `
+          <tr style="cursor:pointer" onclick="selectDocModule('po', '${esc(po.id)}')">
+            <td><strong>${esc(po.oc_number || "-")}</strong></td>
+            <td>${esc(po.supplier_name || "-")}</td>
+            <td>${esc(money(po.total_amount, po.currency))}</td>
+            <td>${supplierInfoHtml}</td>
+            <td><span class="pill ${esc(statusByPoId.get(po.id) || 'NO_CONCILIADO')}">${esc(statusLabel(statusByPoId.get(po.id) || "NO_CONCILIADO"))}</span></td>
+            <td>${esc(po.status || "-")}</td>
+            <td>${esc(po.created_at || "-").split(' ')[0]}</td>
+          </tr>`;
+        }).join("")
+        : `<tr><td colspan="7" class="mini">Sin datos.</td></tr>`;
+
+      const recBody = document.getElementById("receiptTableBody");
+      recBody.innerHTML = receiptRows.length
+        ? receiptRows.map((r) => `
+          <tr style="cursor:pointer" onclick="selectDocModule('receipt', '${esc(r.id)}')">
+            <td><strong>${esc(r.receipt_number || "-")}</strong></td>
+            <td>${esc(r.supplier_name || "-")}</td>
+            <td>${esc(r.oc_number || "-")}</td>
+            <td><span class="pill ${esc(statusByReceiptId.get(r.id) || 'NO_CONCILIADO')}">${esc(statusLabel(statusByReceiptId.get(r.id) || "NO_CONCILIADO"))}</span></td>
+            <td>${esc(r.status || "-")}</td>
+            <td>${esc(r.received_at || "-").split(' ')[0]}</td>
+          </tr>`).join("")
+        : `<tr><td colspan="6" class="mini">Sin datos.</td></tr>`;
+
+      const invBody = document.getElementById("invoiceTableBody");
+      invBody.innerHTML = invoiceRows.length
+        ? invoiceRows.map((i) => {
+          const satMeta = satRepoByUuid.get(String(i.uuid || ""));
+          const satDate = satMeta ? ((satMeta.updated_at || satMeta.sat_downloaded_at || "").split(" ")[0] || "-") : "-";
+          const satPeriod = satMeta ? `${satMeta.date_from || "-"} a ${satMeta.date_to || "-"}` : "Sin descarga SAT";
+          return `
+          <tr style="cursor:pointer" onclick="selectDocModule('invoice', '${esc(i.uuid)}')">
+            <td><strong>${esc(i.folio || i.uuid || "-")}</strong></td>
+            <td>${esc(i.supplier_name || "-")}</td>
+            <td>${esc(money(i.total, i.currency))}</td>
+            <td>${esc(i.currency || "MXN")}</td>
+            <td><span class="invoice-origin-tag ${satMeta ? "sat" : ""}">${satMeta ? "SAT + Repositorio" : "Importada / Manual"}</span></td>
+            <td>${esc(satDate)}<br><span class="mini">${esc(satPeriod)}</span></td>
+            <td><span class="pill ${esc(statusByInvoiceUuid.get(i.uuid) || 'NO_CONCILIADO')}">${esc(statusLabel(statusByInvoiceUuid.get(i.uuid) || "NO_CONCILIADO"))}</span></td>
+            <td>${esc((i.issued_at || i.created_at || "-")).split(' ')[0]}</td>
+          </tr>`;
+        }).join("")
+        : `<tr><td colspan="8" class="mini">Sin datos.</td></tr>`;
+    }
+
+    async function selectDocModule(kind, id) {
+      if (!kind || !id) return;
+      const key = `${kind}:${id}`;
+      if (!state.docCache[key]) {
+        const res = await getJson(`/api/documents/${kind}/${encodeURIComponent(id)}`);
+        state.docCache[key] = res.document;
+      }
+      state.selectedDoc = { kind, id, data: state.docCache[key] };
+      const d = state.selectedDoc.data;
+      
+      const titleId = kind === 'po' ? 'docTitleOC' : kind === 'receipt' ? 'docTitleRec' : 'docTitleFac';
+      const summaryId = kind === 'po' ? 'docSummaryOC' : kind === 'receipt' ? 'docSummaryRec' : 'docSummaryFac';
+      
+      document.getElementById(titleId).textContent = `${kind === "po" ? "OC" : kind === "receipt" ? "Recepción" : "Factura"} ${d.number || d.id}`;
+      document.getElementById(summaryId).innerHTML = `
+        <div><b>Proveedor</b><br>${esc(d.supplier_name || "-")}</div>
+        <div><b>Total</b><br>${esc(money(d.total, d.currency))}</div>
+        <div><b>Estatus</b><br>${esc(d.status || "-")}</div>
+        <div><b>Fecha</b><br>${esc(d.date || "-")}</div>
+        <div style="grid-column: 1 / -1"><b>Origen</b><br>${esc(d.source || "-")}</div>
+      `;
+    }
+
+
+    async function selectDocument(kind, id) {
+      if (!kind || !id) return;
+      const key = `${kind}:${id}`;
+      if (!state.docCache[key]) {
+        const res = await getJson(`/api/documents/${kind}/${encodeURIComponent(id)}`);
+        state.docCache[key] = res.document;
+      }
+      state.selectedDoc = { kind, id, data: state.docCache[key] };
+      const d = state.selectedDoc.data;
+      return d;
+    }
+
+    async function selectReconciliation(poId) {
+      if (!poId) return;
+      await selectDocument("po", poId);
+      const key = `po:${poId}`;
+      if (!state.auditCache[key]) {
+        const res = await getJson(`/api/reconciliation/po-audit/${encodeURIComponent(poId)}`);
+        state.auditCache[key] = res.audit;
+      }
+      const audit = state.auditCache[key];
+      const a = audit.arguments || {};
+      const s = audit.summary || {};
+      const d = s.details || {};
+      const invoiceList = (audit.invoices || []).slice(0, 3).map((x) => x.folio || x.uuid).join(", ") || "sin relacion";
+      const receiptList = (audit.receipts || []).slice(0, 3).map((x) => x.receipt_number).join(", ") || "sin relacion";
+      const overlapInv = (a.product_overlap_invoice_sample || []).join(", ") || "sin coincidencia";
+      const overlapRec = (a.product_overlap_receipt_sample || []).join(", ") || "sin coincidencia";
+
+      return audit;
+    }
+
+    async function openAuditSheet(poId) {
+      const audit = await selectReconciliation(poId);
+      if (audit) renderAuditSheet(audit);
+    }
+    async function openPoSheet(poId) {
+      if (!poId) return;
+      const doc = await selectDocument("po", poId);
+      if (doc) renderDocumentSheet(doc, "po");
+    }
+    async function openInvoiceSheet(invoiceUuid) {
+      if (!invoiceUuid) { toast("No hay factura relacionada.", "err"); return; }
+      const doc = await selectDocument("invoice", invoiceUuid);
+      if (doc) renderDocumentSheet(doc, "invoice");
+    }
+    function openSupplierPdfSheet(pdfId) {
+      const doc = (state.supplier_invoice_pdfs || state.imported.supplier_invoice_pdfs || []).find((x) => String(x.id) === String(pdfId));
+      if (!doc) { toast("No se encontró la factura PDF.", "err"); return; }
+      renderDocumentSheet({
+        kind: "invoice",
+        id: doc.id,
+        number: doc.invoice_number || doc.filename || "PDF",
+        uuid: doc.filename || doc.id,
+        supplier_name: doc.supplier_name,
+        supplier_rfc: doc.supplier_rfc,
+        total: doc.total,
+        currency: doc.currency || "MXN",
+        date: doc.invoice_date || doc.created_at,
+        status: "No conciliada",
+        source: "Factura proveedor PDF",
+        payment_method: "-",
+        payment_form: "-",
+      }, "invoice");
+      updateSheetButtons("supplier_pdf", false);
+    }
+    async function openReceiptSheet(receiptId) {
+      if (!receiptId) { toast("No hay recepción relacionada.", "err"); return; }
+      const doc = await selectDocument("receipt", receiptId);
+      if (doc) renderDocumentSheet(doc, "receipt");
+    }
+
+    async function selectPo(id) { await openPoSheet(id); }
+    async function selectReceipt(id) { await openReceiptSheet(id); }
+    async function selectInvoice(id) { await openInvoiceSheet(id); }
+    window.selectPo = selectPo; window.selectReceipt = selectReceipt; window.selectInvoice = selectInvoice;
+    window.selectReconciliation = selectReconciliation;
+    window.openAuditSheet = openAuditSheet;
+    window.openPoSheet = openPoSheet;
+    window.openInvoiceSheet = openInvoiceSheet;
+    window.openSupplierPdfSheet = openSupplierPdfSheet;
+    window.openReceiptSheet = openReceiptSheet;
+
+    async function markConciliated(poId) {
+      if (!confirm("Marcar esta orden como conciliada manualmente?")) return;
+      await getJson("/api/reconciliation/mark-po-conciliated", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ purchase_order_id: poId, reason: "Conciliacion manual desde tabla" }),
+      });
+      toast("Orden marcada como conciliada.", "ok");
+      await refresh();
+    }
+    window.markConciliated = markConciliated;
+    async function openPoFromRow(poId) {
+      if (!poId) return;
+      await selectDocument("po", poId);
+      openPreview(false);
+    }
+    async function openInvoiceFromRow(invoiceUuid) {
+      if (!invoiceUuid) { toast("No hay factura XML vinculada para vista previa.", "err"); return; }
+      await selectDocument("invoice", invoiceUuid);
+      openPreview(false);
+    }
+    window.openPoFromRow = openPoFromRow;
+    window.openInvoiceFromRow = openInvoiceFromRow;
+
+    async function refresh() {
+      await updateHealth();
+
+      const [resultsRes, importedRes, posRes, recRes, invRes, supplierPdfRes] = await Promise.all([
+        getJson("/api/reconciliation/results"),
+        getJson("/api/imported/overview"),
+        getJson("/api/purchase-orders"),
+        getJson("/api/receipts"),
+        getJson("/api/invoices"),
+        getJson("/api/supplier-invoice-pdfs")
+      ]);
+      const [satRepoRes, satJobsRes] = await Promise.all([
+        getJsonSafe("/api/sat/repository", { invoices: [] }),
+        getJsonSafe("/api/sat/jobs", { jobs: [] })
+      ]);
+      state.rows = resultsRes.results || [];
+      state.imported = importedRes || { purchase_orders: [], receipts: [], invoices: [], supplier_invoice_pdfs: [] };
+      state.full_pos = posRes.purchase_orders || [];
+      state.full_receipts = recRes.receipts || [];
+      state.full_invoices = invRes.invoices || [];
+      state.supplier_invoice_pdfs = supplierPdfRes.supplier_invoice_pdfs || [];
+      state.sat_repository = satRepoRes.invoices || [];
+      state.sat_jobs = satJobsRes.jobs || [];
+      renderRows();
+      renderImported();
+      renderModules();
+      renderSatJobsTable(state.sat_jobs);
+      renderSatRepositoryTable(state.sat_repository);
+    }
+
+    async function updateHealth() {
+      let online = false;
+      try {
+        const health = await getJson("/health");
+        online = !!health.ok;
+      } catch (_) {
+        online = false;
+      }
+      const pill = document.getElementById("healthPill");
+      const text = document.getElementById("healthText");
+      pill.classList.toggle("ok", online);
+      text.textContent = online ? "Servidor Python: online" : "Servidor Python: offline";
+      return online;
+    }
+
+    async function importFiles(files) {
+      if (!files || !files.length) return;
+      const accepted = confirm(`Se van a importar ${files.length} archivo(s). Deseas continuar?`);
+      if (!accepted) return;
+      const fd = new FormData();
+      files.forEach((f) => fd.append("import_files", f));
+      try {
+        const result = await getJson("/api/import-batch", { method: "POST", body: fd });
+        const imported = result.summary?.imported || 0;
+        const failed = result.summary?.failed || 0;
+        if (!failed) toast(`Importacion correcta: ${imported} archivo(s).`, "ok");
+        else toast(`Importacion parcial: ${imported} correctos, ${failed} error(es).`, "err");
+        await refresh();
+      } catch (error) {
+        toast(`Importacion incorrecta: ${error.message}`, "err");
+      }
+    }
+    async function importSupplierInvoiceFiles(files) {
+      if (!files || !files.length) return;
+      const accepted = confirm(`Se importaran ${files.length} archivo(s) PDF/ZIP de factura proveedor. Deseas continuar?`);
+      if (!accepted) return;
+      const fd = new FormData();
+      files.forEach((f) => fd.append("supplier_invoice_files", f));
+      try {
+        const result = await getJson("/api/import-supplier-invoice-pdf", { method: "POST", body: fd });
+        const imported = result.summary?.imported || 0;
+        const failed = result.summary?.failed || 0;
+        if (!failed) toast(`Facturas proveedor importadas: ${imported}.`, "ok");
+        else toast(`Importacion parcial de facturas proveedor: ${imported} correctos, ${failed} error(es).`, "err");
+        await refresh();
+      } catch (error) {
+        toast(`Error importando facturas proveedor: ${error.message}`, "err");
+      }
+    }
+    function normalizeFileList(fileList) { return Array.from(fileList || []).filter((f) => f && f.name); }
+    function bindDrop(zone, inputId) {
+      const input = document.getElementById(inputId);
+      if (zone) {
+        zone.addEventListener("dragover", (e) => { e.preventDefault(); zone.classList.add("over"); });
+        zone.addEventListener("dragleave", () => zone.classList.remove("over"));
+        zone.addEventListener("drop", async (e) => { e.preventDefault(); zone.classList.remove("over"); await importFiles(normalizeFileList(e.dataTransfer?.files)); });
+      }
+      if (input) input.addEventListener("change", async () => { await importFiles(normalizeFileList(input.files)); input.value = ""; });
+    }
+    function bindDropWithHandler(zone, inputId, handler) {
+      const input = document.getElementById(inputId);
+      if (zone) {
+        zone.addEventListener("dragover", (e) => { e.preventDefault(); zone.classList.add("over"); });
+        zone.addEventListener("dragleave", () => zone.classList.remove("over"));
+        zone.addEventListener("drop", async (e) => { e.preventDefault(); zone.classList.remove("over"); await handler(normalizeFileList(e.dataTransfer?.files)); });
+      }
+      if (input) input.addEventListener("change", async () => { await handler(normalizeFileList(input.files)); input.value = ""; });
+    }
+
+    function openPreview(printNow = false) {
+      if (!state.selectedDoc?.data) { toast("Selecciona un documento primero.", "err"); return; }
+      const win = window.open("", "_blank");
+      if (!win) { toast("No se pudo abrir la vista previa.", "err"); return; }
+      win.document.open();
+      win.document.write(documentPreviewHtml(state.selectedDoc.data));
+      win.document.close();
+      if (printNow) win.onload = () => win.print();
+    }
+
+    function downloadPdf() {
+      if (!state.selectedDoc) { toast("Selecciona un documento primero.", "err"); return; }
+      const { kind, id } = state.selectedDoc;
+      const apiKey = localStorage.getItem("cxp_api_key") || "";
+      const url = `/api/documents/${kind}/${encodeURIComponent(id)}/pdf`;
+      fetch(url, { headers: authHeaders({}) })
+        .then((res) => {
+          if (!res.ok) throw new Error("No se pudo generar PDF");
+          return res.blob();
+        })
+        .then((blob) => {
+          const objectUrl = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = objectUrl;
+          a.download = `${kind}-${id}.pdf`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(objectUrl), 2000);
+          if (apiKey) void apiKey;
+        })
+        .catch((err) => toast(err.message, "err"));
+    }
+
+    function downloadPendingReceiptReport() {
+      const url = "/api/reconciliation/report/pending-receipt.pdf";
+      fetch(url, { headers: authHeaders({}) })
+        .then((res) => {
+          if (!res.ok) throw new Error("No se pudo generar el reporte.");
+          return res.blob();
+        })
+        .then((blob) => {
+          const objectUrl = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = objectUrl;
+          a.download = "reporte-pendiente-recepcion.pdf";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(objectUrl), 2000);
+        })
+        .catch((err) => toast(err.message, "err"));
+    }
+
+    document.getElementById("toggleSidebar").addEventListener("click", () => {
+      shell.classList.toggle("collapsed");
+      const b = document.getElementById("toggleSidebar");
+      b.textContent = shell.classList.contains("collapsed") ? "»" : "«";
+    });
+    document.getElementById("runBtn").addEventListener("click", async () => {
+      await getJson("/api/reconciliation/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      toast("Conciliacion ejecutada.", "ok");
+      await refresh();
+    });
+    document.getElementById("refreshBtn").addEventListener("click", () => refresh());
+    document.getElementById("pendingReportBtn").addEventListener("click", () => downloadPendingReceiptReport());
+    document.getElementById("importBtn").addEventListener("click", (event) => {
+      event.stopPropagation();
+      document.getElementById("importMenu").classList.toggle("open");
+    });
+    document.querySelectorAll(".import-option").forEach((button) => {
+      button.addEventListener("click", () => {
+        const input = document.getElementById(button.dataset.pick);
+        document.getElementById("importMenu").classList.remove("open");
+        if (input) input.click();
+      });
+    });
+    document.addEventListener("click", (event) => {
+      const wrap = document.querySelector(".import-menu-wrap");
+      if (wrap && !wrap.contains(event.target)) {
+        document.getElementById("importMenu").classList.remove("open");
+      }
+    });
+    document.getElementById("monthFilter").addEventListener("change", () => { renderRows(); renderImported(); renderModules(); });
+    document.getElementById("fromDate").addEventListener("change", () => { renderRows(); renderImported(); renderModules(); });
+    document.getElementById("toDate").addEventListener("change", () => { renderRows(); renderImported(); renderModules(); });
+    document.getElementById("clearDateFilter").addEventListener("click", () => {
+      document.getElementById("monthFilter").value = "";
+      document.getElementById("fromDate").value = "";
+      document.getElementById("toDate").value = "";
+      renderRows(); renderImported(); renderModules();
+    });
+    document.getElementById("metric-total").addEventListener("click", () => setMetricFilter("all"));
+    document.getElementById("metric-matched").addEventListener("click", () => setMetricFilter("matched"));
+    document.getElementById("metric-partial").addEventListener("click", () => setMetricFilter("partial"));
+    document.getElementById("metric-no-receipt").addEventListener("click", () => setMetricFilter("no_receipt"));
+    document.getElementById("metric-gap").addEventListener("click", () => setMetricFilter("gap"));
+    document.getElementById("closeSheetBtn").addEventListener("click", () => setSheetOpen(false));
+    document.getElementById("sheetViewBtn").addEventListener("click", () => {
+      if (state.currentSheetAction === "audit") return;
+      openPreview(false);
+    });
+    document.getElementById("sheetPrintBtn").addEventListener("click", () => {
+      if (state.currentSheetAction === "audit") return;
+      openPreview(true);
+    });
+    document.getElementById("sheetPdfBtn").addEventListener("click", () => {
+      if (state.currentSheetAction === "audit") return;
+      downloadPdf();
+    });
+
+    const moduleFilterBindings = [
+      ["poProviderFilter", "po", "provider"],
+      ["poMinAmountFilter", "po", "minAmount"],
+      ["poMaxAmountFilter", "po", "maxAmount"],
+      ["poSortBy", "po", "sortBy"],
+      ["receiptProviderFilter", "receipt", "provider"],
+      ["receiptMinAmountFilter", "receipt", "minAmount"],
+      ["receiptMaxAmountFilter", "receipt", "maxAmount"],
+      ["receiptSortBy", "receipt", "sortBy"],
+      ["invoiceProviderFilter", "invoice", "provider"],
+      ["invoiceMinAmountFilter", "invoice", "minAmount"],
+      ["invoiceMaxAmountFilter", "invoice", "maxAmount"],
+      ["invoiceSortBy", "invoice", "sortBy"],
+    ];
+    moduleFilterBindings.forEach(([elId, bucket, key]) => {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const evt = el.tagName === "SELECT" ? "change" : "input";
+      el.addEventListener(evt, () => {
+        state.moduleFilters[bucket][key] = el.value || "";
+        renderModules();
+      });
+    });
+
+    // === SAT Download Integration ===
+    function resetSatCenterUi() {
+      document.getElementById("satProgressWrap").classList.remove("active");
+      document.getElementById("satResult").classList.remove("active", "ok", "err", "nodata");
+      document.getElementById("satRunBtn").disabled = false;
+    }
+
+    async function ensureSatCenterLoaded(force = false) {
+      if (!state.satCenterReady || force) {
+        const today = new Date();
+        const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+        document.getElementById("satRangeMode").value = "month";
+        document.getElementById("satMonth").value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+        document.getElementById("satDateFrom").value = firstDay.toISOString().split('T')[0];
+        document.getElementById("satDateTo").value = today.toISOString().split('T')[0];
+        syncSatDateMode();
+        resetSatCenterUi();
+      }
+      state.satCenterReady = true;
+      await Promise.all([checkSatConfig(), loadSatJobs(), loadSatRepository()]);
+    }
+
+    function openSatModal() {
+      switchTab("facturas");
+      ensureSatCenterLoaded().catch((err) => toast(`No se pudo cargar SAT: ${err.message}`, "err"));
+      const satCenter = document.getElementById("satCenter");
+      if (satCenter) satCenter.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    
+    function closeSatModal() {
+      resetSatCenterUi();
+    }
+    
+    async function checkSatConfig() {
+      const pill = document.getElementById("satConfigPill");
+      const text = document.getElementById("satConfigText");
+      const btn = document.getElementById("satRunBtn");
+      
+      pill.className = "sat-config-pill warn";
+      text.textContent = "Verificando configuración FIEL...";
+      
+      try {
+        const res = await getJson("/api/sat/config-status");
+        if (res.configured) {
+          pill.className = "sat-config-pill ok";
+          text.textContent = `FIEL lista para RFC: ${res.rfc_receptor}`;
+          const account = document.getElementById("satModalAccount");
+          if (account) account.textContent = `Facturas CFDI ${res.rfc_receptor}`;
+          btn.disabled = false;
+        } else {
+          pill.className = "sat-config-pill err";
+          if (res.missing_vars && res.missing_vars.length > 0) {
+            text.textContent = "Faltan variables en .env: " + res.missing_vars.join(", ");
+          } else {
+            text.textContent = res.error || "Error en la configuración de la FIEL.";
+          }
+          btn.disabled = true;
+        }
+      } catch (err) {
+        pill.className = "sat-config-pill err";
+        text.textContent = "Error al verificar configuración.";
+      }
+    }
+    
+    function renderSatJobsTable(jobs) {
+      const tbody = document.getElementById("satJobsBody");
+      if (!tbody) return;
+      if (!jobs.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:#9aadbe;font-style:italic;padding:12px">Sin historial aún.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = jobs.map(j => {
+        const dt = String(j.created_at || "").split(" ")[0] || "-";
+        const period = `${j.date_from || "-"} a ${j.date_to || "-"}`;
+        const type = j.request_type === 'received' ? 'Recibidas' : 'Emitidas';
+        return `<tr>
+          <td>${esc(dt)}</td>
+          <td>${esc(type)}</td>
+          <td>${esc(period)}</td>
+          <td><span class="sat-job-pill ${esc(j.status)}">${esc(j.status)}</span></td>
+          <td>${j.xmls_imported || 0}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    async function loadSatJobs() {
+      const tbody = document.getElementById("satJobsBody");
+      try {
+        const res = await getJson("/api/sat/jobs");
+        state.sat_jobs = res.jobs || [];
+        renderSatJobsTable(state.sat_jobs);
+        if (!state.satActiveJobId) {
+          const active = state.sat_jobs.find((job) => ["PROCESSING", "CONNECTING", "REQUESTED", "VERIFYING", "DOWNLOADING", "IMPORTING"].includes(job.status) && satJobIsRecent(job, 15));
+          if (active && active.id) {
+            pollSatJob(active.id).catch((err) => {
+              finishSatJobUi();
+              toast(`SAT: ${err.message}`, "err");
+            });
+          }
+        }
+      } catch (err) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="color:#d53b3b;padding:12px">Error cargando historial</td></tr>';
+      }
+    }
+
+    function sleep(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    function satJobIsRecent(job, minutes = 15) {
+      const created = String(job?.created_at || "").trim();
+      if (!created) return false;
+      const normalized = created.includes("T") ? created : created.replace(" ", "T");
+      const parsed = new Date(normalized);
+      if (Number.isNaN(parsed.getTime())) return false;
+      return (Date.now() - parsed.getTime()) <= minutes * 60 * 1000;
+    }
+
+    function openSatProgressModal() {
+      const modal = document.getElementById("satDownloadModal");
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeSatProgressModal() {
+      const modal = document.getElementById("satDownloadModal");
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+    }
+    window.closeSatProgressModal = closeSatProgressModal;
+
+    async function fetchSatJob(jobId) {
+      const res = await getJson(`/api/sat/jobs/${encodeURIComponent(jobId)}`);
+      return res.job || null;
+    }
+
+    function setSatProgressLabel(message) {
+      const label = document.getElementById("satProgressLabel");
+      if (label) label.textContent = message;
+      const modalMessage = document.getElementById("satModalMessage");
+      if (modalMessage) modalMessage.textContent = message;
+    }
+
+    function satProgressPercent(status) {
+      return {
+        PROCESSING: 8,
+        CONNECTING: 16,
+        REQUESTED: 28,
+        VERIFYING: 48,
+        DOWNLOADING: 72,
+        IMPORTING: 88,
+        COMPLETED: 100,
+        NO_DATA: 100,
+        ERROR: 100,
+      }[status] || 10;
+    }
+
+    function updateSatProgressModal(job = {}) {
+      const status = job.status || "PROCESSING";
+      const percent = satProgressPercent(status);
+      const modalFill = document.getElementById("satModalProgressFill");
+      const inlineFill = document.getElementById("satProgressFill");
+      if (modalFill) modalFill.style.width = `${percent}%`;
+      if (inlineFill) inlineFill.style.width = `${percent}%`;
+      document.getElementById("satModalStatus").textContent = status;
+      document.getElementById("satModalUpdated").textContent = job.last_checked_at || job.created_at || "-";
+      document.getElementById("satModalPeriod").textContent = `${job.date_from || "-"} a ${job.date_to || "-"}`;
+      const total = Number(job.cfdis_count || job.packages_count || 0);
+      const imported = Number(job.xmls_imported || 0);
+      document.getElementById("satModalCount").textContent = `${imported} de ${total || "?"}`;
+      document.getElementById("satModalSubtitle").textContent = job.request_id ? `Solicitud ${job.request_id}` : "Solicitud en proceso";
+      setSatProgressLabel(job.progress_message || "Procesando descarga SAT.");
+    }
+
+    function showSatModalResult(job) {
+      const resWrap = document.getElementById("satModalResult");
+      const resTitle = document.getElementById("satModalResultTitle");
+      const resBody = document.getElementById("satModalResultBody");
+      resWrap.classList.remove("active", "ok", "err", "nodata");
+      resWrap.classList.add("active");
+      if (job.status === "COMPLETED") {
+        resWrap.classList.add("ok");
+        resTitle.textContent = "Descarga terminada";
+        resBody.textContent = `Facturas importadas: ${job.xmls_imported || 0}. Paquetes: ${job.packages_count || 0}.`;
+      } else if (job.status === "NO_DATA") {
+        resWrap.classList.add("nodata");
+        resTitle.textContent = "Sin facturas nuevas";
+        resBody.textContent = "El SAT no encontró facturas para el periodo seleccionado.";
+      } else if (job.status === "ERROR") {
+        resWrap.classList.add("err");
+        resTitle.textContent = "Error en descarga";
+        resBody.textContent = job.error_message || "El SAT devolvió un error durante la descarga.";
+      }
+    }
+
+    function resetSatJobUi() {
+      const progWrap = document.getElementById("satProgressWrap");
+      const resWrap = document.getElementById("satResult");
+      const btn = document.getElementById("satRunBtn");
+      const modalResult = document.getElementById("satModalResult");
+      progWrap.classList.add("active");
+      resWrap.classList.remove("active", "ok", "err", "nodata");
+      modalResult.classList.remove("active", "ok", "err", "nodata");
+      document.getElementById("satModalProgressFill").style.width = "0%";
+      document.getElementById("satProgressFill").style.width = "0%";
+      btn.disabled = true;
+      openSatProgressModal();
+    }
+
+    function finishSatJobUi() {
+      const progWrap = document.getElementById("satProgressWrap");
+      const btn = document.getElementById("satRunBtn");
+      progWrap.classList.remove("active");
+      btn.disabled = false;
+      state.satActiveJobId = null;
+    }
+
+    async function pollSatJob(jobId) {
+      state.satActiveJobId = jobId;
+      setSatProgressLabel("SAT recibió la solicitud. Procesando en segundo plano...");
+      while (state.satActiveJobId === jobId) {
+        let job = null;
+        try {
+          job = await fetchSatJob(jobId);
+        } catch (err) {
+          setSatProgressLabel("No se pudo consultar el estado del trabajo SAT. Reintentando...");
+          await sleep(2000);
+          continue;
+        }
+        if (!job) {
+          setSatProgressLabel("El trabajo SAT no apareció en el historial todavía. Reintentando...");
+          await sleep(2000);
+          continue;
+        }
+        state.sat_jobs = [job, ...state.sat_jobs.filter((x) => String(x.id) !== String(jobId))];
+        renderSatJobsTable(state.sat_jobs);
+        updateSatProgressModal(job);
+        if (["PROCESSING", "CONNECTING", "REQUESTED", "VERIFYING", "DOWNLOADING", "IMPORTING"].includes(job.status)) {
+          setSatProgressLabel(job.progress_message || "SAT procesando la descarga en segundo plano...");
+          await sleep(2000);
+          continue;
+        }
+
+        finishSatJobUi();
+        await loadSatJobs();
+        await loadSatRepository();
+        await refresh();
+
+        const resWrap = document.getElementById("satResult");
+        const resTitle = document.getElementById("satResultTitle");
+        const resBody = document.getElementById("satResultBody");
+        resWrap.classList.add("active");
+        if (job.status === "COMPLETED") {
+          resWrap.classList.add("ok");
+          resTitle.textContent = "¡Descarga Exitosa!";
+          resBody.textContent = `SAT completó el trabajo ${job.id}. XMLs importados: ${job.xmls_imported || 0}.`;
+          toast(`SAT: ${job.xmls_imported || 0} factura(s) exitosa(s).`, "ok");
+        } else if (job.status === "NO_DATA") {
+          resWrap.classList.add("nodata");
+          resTitle.textContent = "No hay facturas";
+          resBody.textContent = "El SAT respondió que no existen facturas para el rango y tipo solicitados.";
+        } else {
+          resWrap.classList.add("err");
+          resTitle.textContent = "Error en la descarga";
+          resBody.textContent = job.error_message || "Falla al conectar con el SAT.";
+        }
+        showSatModalResult(job);
+        return;
+      }
+    }
+
+    function syncSatDateMode() {
+      const mode = document.getElementById("satRangeMode").value;
+      const monthWrap = document.getElementById("satMonthWrap");
+      const rangeWrap = document.getElementById("satRangeWrap");
+      monthWrap.style.display = mode === "month" ? "block" : "none";
+      rangeWrap.style.display = mode === "range" ? "block" : "none";
+    }
+
+    function satDateRangeFromInputs() {
+      const mode = document.getElementById("satRangeMode").value;
+      const todayLocal = new Date();
+      const todayText = [
+        todayLocal.getFullYear(),
+        String(todayLocal.getMonth() + 1).padStart(2, "0"),
+        String(todayLocal.getDate()).padStart(2, "0"),
+      ].join("-");
+      if (mode === "month") {
+        const month = document.getElementById("satMonth").value;
+        if (!month) throw new Error("Selecciona un mes para la descarga.");
+        const [y, m] = month.split("-").map((x) => Number(x));
+        const from = `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-01`;
+        const endDay = new Date(y, m, 0).getDate();
+        let to = `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(endDay).padStart(2, "0")}`;
+        if (to > todayText) to = todayText;
+        document.getElementById("satDateFrom").value = from;
+        document.getElementById("satDateTo").value = to;
+        return { dateFrom: from, dateTo: to };
+      }
+      const dateFrom = document.getElementById("satDateFrom").value;
+      let dateTo = document.getElementById("satDateTo").value;
+      if (!dateFrom || !dateTo) throw new Error("Selecciona fecha inicio y fin.");
+      if (dateTo > todayText) {
+        dateTo = todayText;
+        document.getElementById("satDateTo").value = dateTo;
+      }
+      if (dateFrom > dateTo) throw new Error("La fecha final no puede ser anterior a la fecha inicial.");
+      return { dateFrom, dateTo };
+    }
+
+    function renderSatRepositoryTable(rows) {
+      const tbody = document.getElementById("satRepoBody");
+      if (!tbody) return;
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:#9aadbe;font-style:italic;padding:12px">Sin facturas SAT en repositorio.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map((r) => {
+        const satDate = (r.sat_downloaded_at || r.updated_at || "").split(" ")[0] || "-";
+        const period = `${r.date_from || "-"} a ${r.date_to || "-"}`;
+        return `<tr class="sat-repo-row" onclick="openSatRepositoryInvoice('${esc(r.invoice_uuid)}')">
+          <td>${esc(satDate)}</td>
+          <td><strong>${esc(r.folio || r.invoice_uuid || "-")}</strong><br><span class="mini">${esc(r.invoice_uuid || "-")}</span></td>
+          <td>${esc(r.supplier_name || "-")}<br><span class="mini">${esc(r.supplier_rfc || "-")}</span></td>
+          <td>${esc(money(r.total, r.currency || "MXN"))}</td>
+          <td>${esc(period)}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    async function loadSatRepository() {
+      const tbody = document.getElementById("satRepoBody");
+      try {
+        const res = await getJson("/api/sat/repository");
+        state.sat_repository = res.invoices || [];
+        renderSatRepositoryTable(state.sat_repository);
+        renderModules();
+      } catch (_) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="color:#d53b3b;padding:12px">Error cargando repositorio SAT</td></tr>';
+      }
+    }
+
+    async function openSatRepositoryInvoice(uuid) {
+      if (!uuid) return;
+      switchTab("facturas");
+      await openInvoiceSheet(uuid);
+    }
+    window.openSatRepositoryInvoice = openSatRepositoryInvoice;
+    
+    async function runSatDownload() {
+      if (state.satActiveJobId) {
+        toast("Ya hay una descarga SAT en curso. Espera a que termine.", "err");
+        return;
+      }
+      let dateFrom = "";
+      let dateTo = "";
+      try {
+        const range = satDateRangeFromInputs();
+        dateFrom = range.dateFrom;
+        dateTo = range.dateTo;
+      } catch (err) {
+        toast(err.message, "err");
+        return;
+      }
+      const requestType = document.getElementById("satRequestType").value;
+      const typeLabel = requestType === "received" ? "Recibidas (proveedores)" : "Emitidas";
+      
+      const btn = document.getElementById("satRunBtn");
+      const resWrap = document.getElementById("satResult");
+      const resTitle = document.getElementById("satResultTitle");
+      const resBody = document.getElementById("satResultBody");
+      
+      resetSatJobUi();
+      setSatProgressLabel("Enviando solicitud al SAT...");
+      updateSatProgressModal({
+        status: "PROCESSING",
+        date_from: dateFrom,
+        date_to: dateTo,
+        progress_message: `Preparando descarga ${typeLabel}.`,
+        created_at: new Date().toLocaleString(),
+      });
+      resWrap.classList.remove("active", "ok", "err", "nodata");
+      
+      try {
+        const res = await fetch("/api/sat/download", {
+          method: "POST",
+          headers: { ...authHeaders({}), "Content-Type": "application/json" },
+          body: JSON.stringify({ date_from: dateFrom, date_to: dateTo, request_type: requestType })
+        });
+        
+        const data = await res.json().catch(() => ({ error: "Error desconocido del servidor" }));
+        if (res.status === 202 && data.job_id) {
+          resWrap.classList.add("active");
+          resTitle.textContent = "Trabajo en cola";
+          resBody.textContent = data.message || "La descarga SAT ya fue enviada. Vamos a seguir el progreso en segundo plano.";
+          setSatProgressLabel("SAT recibió la solicitud. Procesando en segundo plano...");
+          pollSatJob(data.job_id).catch((err) => {
+            finishSatJobUi();
+            resWrap.classList.add("active", "err");
+            resTitle.textContent = "Error en el trabajo SAT";
+            resBody.textContent = err.message || "No se pudo seguir el estado del trabajo SAT.";
+          });
+          return;
+        }
+
+        if (res.status === 409 && data.busy) {
+          finishSatJobUi();
+          resWrap.classList.add("active", "err");
+          resTitle.textContent = "Trabajo SAT en curso";
+          resBody.textContent = data.error || "Ya hay una descarga SAT corriendo. Espera a que termine para iniciar otra.";
+          loadSatJobs();
+          return;
+        }
+
+        finishSatJobUi();
+        resWrap.classList.add("active");
+        if (res.ok) {
+          if (data.status === "NO_DATA") {
+            resWrap.classList.add("nodata");
+            resTitle.textContent = "No hay facturas";
+            resBody.textContent = "El SAT respondió que no existen facturas para el rango y tipo solicitados.";
+          } else {
+            resWrap.classList.add("ok");
+            resTitle.textContent = "¡Descarga Exitosa!";
+            resBody.textContent = data.message || `Se descargaron ${data.xmls_imported || 0} facturas.`;
+          }
+        } else {
+          resWrap.classList.add("err");
+          resTitle.textContent = "Error en la descarga";
+          resBody.textContent = data.error || "Falla al conectar con el SAT.";
+        }
+        
+      } catch (err) {
+        finishSatJobUi();
+        resWrap.classList.add("active", "err");
+        resTitle.textContent = "Error de conexión";
+        resBody.textContent = err.message;
+      }
+      
+      loadSatJobs();
+      loadSatRepository();
+    }
+
+    bindDropWithHandler(document.querySelector('[data-target="supplierpdf"]'), "supplierPdfInput", importSupplierInvoiceFiles);
+    bindDrop(document.querySelector('[data-target="xml"]'), "xmlInput");
+    bindDrop(document.querySelector('[data-target="occsv"]'), "ocCsvInput");
+    bindDrop(document.querySelector('[data-target="docs"]'), "docInput");
+    bindDrop(document.querySelector('[data-target="receiptscsv"]'), "receiptCsvInput");
+    document.getElementById("satRangeMode").addEventListener("change", syncSatDateMode);
+    updateHealth();
+    refresh().catch(async (e) => {
+      await updateHealth();
+      toast(`Error cargando datos: ${e.message}`, "err");
+    });
+    setInterval(updateHealth, 15000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+Flask==3.0.0
+gunicorn==21.2.0
+pypdf==4.2.0
+python-dotenv==1.0.0
+reportlab==4.2.2
+python-satcfdi>=3.5.0
+cryptography>=42.0.0
+zeep>=4.2.0

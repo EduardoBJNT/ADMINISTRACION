@@ -1,0 +1,19 @@
+services:
+  cuentas_por_pagar:
+    build: .
+    container_name: cuentas_por_pagar
+    ports:
+      - "5070:5070"
+    environment:
+      - FLASK_ENV=production
+      - PORT=5070
+      - DB_PATH=/app/data/cxp_data.db
+      - ALLOW_SANDBOX=false
+      - MAX_UPLOAD_MB=64
+      - ALLOWED_ORIGINS=http://localhost:5070,http://127.0.0.1:5070
+    volumes:
+      - cxp_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  cxp_data:

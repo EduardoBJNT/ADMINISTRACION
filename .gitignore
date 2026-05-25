@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+data/*.db
+data/*.db-*
+.logs/
+*.log
+.env
+.DS_Store
+
+# Archivos de firma electrónica FIEL - NUNCA deben subirse al repositorio
+*.cer
+*.key
+*.pfx

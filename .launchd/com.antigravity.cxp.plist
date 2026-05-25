@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.antigravity.cxp</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>-lc</string>
+    <string>cd "/Users/eduardorivera/Downloads/antigravity/Administracion/Cuentas por pagar"; [[ -x .venv/bin/python3 ]] || python3 -m venv .venv; ./.venv/bin/python3 -c "import flask, dotenv" || { echo "CXP: faltan dependencias en .venv. Ejecuta pip install -r requirements.txt una vez."; exit 1; }; exec env HOST=127.0.0.1 PORT=5070 DB_PATH="/Users/eduardorivera/Downloads/antigravity/Administracion/Cuentas por pagar/data/cxp_data.db" PID_FILE="/Users/eduardorivera/Downloads/antigravity/Administracion/Cuentas por pagar/.logs/cxp.pid" ./.venv/bin/python3 backend/serve.py</string>
+  </array>
+
+  <key>RunAtLoad</key>
+  <true/>
+
+  <key>KeepAlive</key>
+  <true/>
+
+  <key>WorkingDirectory</key>
+  <string>/tmp</string>
+
+  <key>StandardOutPath</key>
+  <string>/Users/eduardorivera/Downloads/antigravity/Administracion/Cuentas por pagar/.logs/launchd.out.log</string>
+
+  <key>StandardErrorPath</key>
+  <string>/Users/eduardorivera/Downloads/antigravity/Administracion/Cuentas por pagar/.logs/launchd.err.log</string>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PORT</key>
+    <string>5070</string>
+    <key>HOST</key>
+    <string>127.0.0.1</string>
+    <key>DB_PATH</key>
+    <string>/Users/eduardorivera/Downloads/antigravity/Administracion/Cuentas por pagar/data/cxp_data.db</string>
+    <key>PID_FILE</key>
+    <string>/Users/eduardorivera/Downloads/antigravity/Administracion/Cuentas por pagar/.logs/cxp.pid</string>
+  </dict>
+</dict>
+</plist>
