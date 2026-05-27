@@ -1691,6 +1691,127 @@ def build_receipt_document(receipt_id):
     }
 
 
+CFDI_PAYMENT_FORMS = {
+    "01": "Efectivo",
+    "02": "Cheque nominativo",
+    "03": "Transferencia electrónica",
+    "04": "Tarjeta de crédito",
+    "28": "Tarjeta de débito",
+    "99": "Por definir",
+}
+
+CFDI_PAYMENT_METHODS = {
+    "PUE": "Pago en una sola exhibición",
+    "PPD": "Pago en parcialidades o diferido",
+}
+
+CFDI_TYPES = {
+    "I": "Ingreso",
+    "E": "Egreso",
+    "T": "Traslado",
+    "N": "Nómina",
+    "P": "Pago",
+}
+
+CFDI_REGIMEN = {
+    "601": "General de Ley Personas Morales",
+}
+
+CFDI_USO = {
+    "G01": "Adquisición de mercancías",
+}
+
+CFDI_IMPUESTO = {
+    "001": "ISR",
+    "002": "IVA",
+    "003": "IEPS",
+}
+
+CFDI_MONEDA = {
+    "MXN": "Peso Mexicano",
+    "USD": "Dólar Americano",
+    "EUR": "Euro",
+}
+
+
+def cfdi_label(code, mapping):
+    code_text = str(code or "").strip()
+    if not code_text:
+        return "-"
+    return f"{code_text} — {mapping.get(code_text, code_text)}"
+
+
+def _invoice_total_words(amount, currency):
+    units = {
+        0: "cero", 1: "uno", 2: "dos", 3: "tres", 4: "cuatro", 5: "cinco",
+        6: "seis", 7: "siete", 8: "ocho", 9: "nueve", 10: "diez", 11: "once",
+        12: "doce", 13: "trece", 14: "catorce", 15: "quince", 16: "dieciséis",
+        17: "diecisiete", 18: "dieciocho", 19: "diecinueve", 20: "veinte",
+        21: "veintiuno", 22: "veintidós", 23: "veintitrés", 24: "veinticuatro",
+        25: "veinticinco", 26: "veintiséis", 27: "veintisiete", 28: "veintiocho", 29: "veintinueve",
+    }
+    tens = {
+        30: "treinta", 40: "cuarenta", 50: "cincuenta",
+        60: "sesenta", 70: "setenta", 80: "ochenta", 90: "noventa",
+    }
+    hundreds = {
+        100: "cien", 200: "doscientos", 300: "trescientos", 400: "cuatrocientos",
+        500: "quinientos", 600: "seiscientos", 700: "setecientos",
+        800: "ochocientos", 900: "novecientos",
+    }
+
+    def to_words(n):
+        n = int(n)
+        if n < 30:
+            return units[n]
+        if n < 100:
+            base = (n // 10) * 10
+            rem = n % 10
+            return tens[base] if rem == 0 else f"{tens[base]} y {to_words(rem)}"
+        if n == 100:
+            return "cien"
+        if n < 200:
+            return f"ciento {to_words(n - 100)}"
+        if n < 1000:
+            base = (n // 100) * 100
+            rem = n % 100
+            return hundreds[base] if rem == 0 else f"{hundreds[base]} {to_words(rem)}"
+        if n < 2000:
+            rem = n % 1000
+            return "mil" if rem == 0 else f"mil {to_words(rem)}"
+        if n < 1000000:
+            thousands = n // 1000
+            rem = n % 1000
+            prefix = f"{to_words(thousands)} mil"
+            return prefix if rem == 0 else f"{prefix} {to_words(rem)}"
+        return str(n)
+
+    total = float(amount or 0.0)
+    integer = int(total)
+    cents = int(round((total - integer) * 100))
+    currency_text = (currency or "MXN").upper()
+    if currency_text == "MXN":
+        return f"{to_words(integer).upper()} PESOS {cents:02d}/100 M.N."
+    if currency_text == "USD":
+        return f"{to_words(integer).upper()} DÓLARES {cents:02d}/100 USD"
+    return f"{to_words(integer).upper()} {cents:02d}/100 {currency_text}"
+
+
+def _cfdi_qr_url(payload):
+    total = float(payload.get("total") or 0.0)
+    sello = str(payload.get("sello_emisor") or "")
+    fe = sello[-8:] if len(sello) >= 8 else sello
+    tt = f"{total:.6f}"
+    return (
+        "https://verificacfdi.facturaelectronica.sat.gob.mx/default.aspx"
+        f"?id={payload.get('uuid') or ''}"
+        f"&re={payload.get('supplier_rfc') or ''}"
+        f"&rr={payload.get('receiver_rfc') or ''}"
+        f"&tt={tt}"
+        f"&fe={fe}"
+    )
+
+
 def build_invoice_document(invoice_uuid):
     with db() as conn:
         invoice = conn.execute("SELECT * FROM invoices WHERE uuid = ?", (invoice_uuid,)).fetchone()
@@ -1705,28 +1826,123 @@ def build_invoice_document(invoice_uuid):
             """,
             (invoice_uuid,),
         ).fetchall()
+    xml_content = invoice["xml_content"] or ""
+    ns = {"cfdi": "http://www.sat.gob.mx/cfd/4", "tfd": "http://www.sat.gob.mx/TimbreFiscalDigital"}
+    comprobante = emisor = receptor = timbre = impuestos = None
+    conceptos_xml = []
+    if xml_content:
+        try:
+            comprobante = ET.fromstring(xml_content)
+            emisor = comprobante.find("cfdi:Emisor", ns)
+            receptor = comprobante.find("cfdi:Receptor", ns)
+            timbre = comprobante.find("cfdi:Complemento/tfd:TimbreFiscalDigital", ns)
+            impuestos = comprobante.find("cfdi:Impuestos", ns)
+            conceptos_xml = comprobante.findall("cfdi:Conceptos/cfdi:Concepto", ns)
+        except ET.ParseError:
+            comprobante = None
     item_rows = []
-    for row in items:
+    for idx, row in enumerate(items):
+        concept_xml = conceptos_xml[idx] if idx < len(conceptos_xml) else None
+        taxes = []
+        if concept_xml is not None:
+            for traslado in concept_xml.findall("cfdi:Impuestos/cfdi:Traslados/cfdi:Traslado", ns):
+                taxes.append({
+                    "type": "Traslado",
+                    "tax": cfdi_label(traslado.attrib.get("Impuesto"), CFDI_IMPUESTO),
+                    "factor_type": traslado.attrib.get("TipoFactor") or "-",
+                    "rate": f"{float(traslado.attrib.get('TasaOCuota') or 0.0) * 100:.2f}%",
+                    "base": float(traslado.attrib.get("Base") or 0.0),
+                    "amount": float(traslado.attrib.get("Importe") or 0.0),
+                })
         item_rows.append({
-            "item_code": row["item_code"] or "",
-            "description": row["description"] or "",
-            "qty": float(row["qty"] or 0.0),
-            "unit_price": float(row["unit_price"] or 0.0),
-            "amount": float(row["amount"] or 0.0),
+            "index": idx + 1,
+            "item_code": row["item_code"] or (concept_xml.attrib.get("ClaveProdServ") if concept_xml is not None else ""),
+            "unit_code": concept_xml.attrib.get("ClaveUnidad", "") if concept_xml is not None else "",
+            "unit": concept_xml.attrib.get("Unidad", "") if concept_xml is not None else "",
+            "description": row["description"] or (concept_xml.attrib.get("Descripcion") if concept_xml is not None else ""),
+            "qty": float(row["qty"] or (concept_xml.attrib.get("Cantidad") if concept_xml is not None else 0.0) or 0.0),
+            "unit_price": float(row["unit_price"] or (concept_xml.attrib.get("ValorUnitario") if concept_xml is not None else 0.0) or 0.0),
+            "amount": float(row["amount"] or (concept_xml.attrib.get("Importe") if concept_xml is not None else 0.0) or 0.0),
+            "taxes": taxes,
         })
+    tax_breakdown = []
+    if impuestos is not None:
+        for traslado in impuestos.findall("cfdi:Traslados/cfdi:Traslado", ns):
+            tax_breakdown.append({
+                "type": "Traslado",
+                "tax": cfdi_label(traslado.attrib.get("Impuesto"), CFDI_IMPUESTO),
+                "factor_type": traslado.attrib.get("TipoFactor") or "-",
+                "rate": f"{float(traslado.attrib.get('TasaOCuota') or 0.0) * 100:.2f}%",
+                "base": float(traslado.attrib.get("Base") or 0.0),
+                "amount": float(traslado.attrib.get("Importe") or 0.0),
+            })
+    serie = comprobante.attrib.get("Serie", "") if comprobante is not None else ""
+    folio = comprobante.attrib.get("Folio", "") if comprobante is not None else ""
+    number = invoice["folio"] or f"{serie}-{folio}".strip("-") or invoice["uuid"]
+    subtotal = float((comprobante.attrib.get("SubTotal") if comprobante is not None else 0.0) or 0.0)
+    total = float(invoice["total"] or 0.0)
+    invoice_type_code = comprobante.attrib.get("TipoDeComprobante", "") if comprobante is not None else ""
+    payment_method_code = comprobante.attrib.get("MetodoPago") if comprobante is not None else ""
+    payment_form_code = comprobante.attrib.get("FormaPago") if comprobante is not None else ""
+    currency_code = (invoice["currency"] or "MXN").upper()
+    certifier_rfc = timbre.attrib.get("RfcProvCertif", "") if timbre is not None else ""
+    timbrado_date = timbre.attrib.get("FechaTimbrado", "") if timbre is not None else ""
+    sello_emisor = comprobante.attrib.get("Sello", "") if comprobante is not None else ""
+    sello_sat = timbre.attrib.get("SelloSAT", "") if timbre is not None else ""
+    tax_rate = next((item["rate"] for item in tax_breakdown if item.get("rate")), "0.00%")
+    cadena_tfd = (
+        f"||1.1|{invoice['uuid']}|{timbrado_date}|{certifier_rfc}|{sello_emisor}|{timbre.attrib.get('NoCertificadoSAT', '') if timbre is not None else ''}||"
+        if timbre is not None
+        else ""
+    )
     return {
         "kind": "invoice",
         "id": invoice["uuid"],
-        "number": invoice["folio"] or invoice["uuid"],
+        "number": number,
+        "series": serie,
+        "folio": folio,
         "supplier_name": invoice["supplier_name"] or "",
         "supplier_rfc": invoice["supplier_rfc"] or "",
         "date": invoice["issued_at"] or "",
         "currency": invoice["currency"] or "MXN",
         "status": "FACTURA",
-        "total": float(invoice["total"] or 0.0),
+        "subtotal": subtotal,
+        "total": total,
         "uuid": invoice["uuid"],
         "items": item_rows,
         "source": invoice["filename"] or "",
+        "receiver_name": invoice["receiver_name"] or (receptor.attrib.get("Nombre") if receptor is not None else ""),
+        "receiver_rfc": invoice["receiver_rfc"] or (receptor.attrib.get("Rfc") if receptor is not None else ""),
+        "payment_method": cfdi_label(payment_method_code, CFDI_PAYMENT_METHODS),
+        "payment_method_code": payment_method_code or "",
+        "payment_form": cfdi_label(payment_form_code, CFDI_PAYMENT_FORMS),
+        "payment_form_code": payment_form_code or "",
+        "invoice_type": CFDI_TYPES.get(invoice_type_code, "Factura"),
+        "invoice_type_code": invoice_type_code,
+        "issuer_regimen": cfdi_label(emisor.attrib.get("RegimenFiscal") if emisor is not None else "", CFDI_REGIMEN),
+        "receiver_regimen": cfdi_label(receptor.attrib.get("RegimenFiscalReceptor") if receptor is not None else "", CFDI_REGIMEN),
+        "receiver_zip": receptor.attrib.get("DomicilioFiscalReceptor", "") if receptor is not None else "",
+        "cfdi_use": cfdi_label(receptor.attrib.get("UsoCFDI") if receptor is not None else "", CFDI_USO),
+        "place_of_issue": comprobante.attrib.get("LugarExpedicion", "") if comprobante is not None else "",
+        "no_certificado": comprobante.attrib.get("NoCertificado", "") if comprobante is not None else "",
+        "no_certificado_sat": timbre.attrib.get("NoCertificadoSAT", "") if timbre is not None else "",
+        "timbrado_date": timbrado_date,
+        "certifier_rfc": certifier_rfc,
+        "sello_emisor": sello_emisor,
+        "sello_sat": sello_sat,
+        "cadena_tfd": cadena_tfd,
+        "qr_url": _cfdi_qr_url({
+            "uuid": invoice["uuid"],
+            "supplier_rfc": invoice["supplier_rfc"] or "",
+            "receiver_rfc": invoice["receiver_rfc"] or (receptor.attrib.get("Rfc") if receptor is not None else ""),
+            "total": total,
+            "sello_emisor": sello_emisor,
+        }),
+        "currency_label": CFDI_MONEDA.get(currency_code, currency_code),
+        "tax_breakdown": tax_breakdown,
+        "iva_total": sum(item["amount"] for item in tax_breakdown if "IVA" in item["tax"]),
+        "tax_rate": tax_rate,
+        "total_words": _invoice_total_words(total, invoice["currency"] or "MXN"),
     }
 
 
@@ -1752,9 +1968,451 @@ def generate_document_pdf_bytes(payload):
     try:
         from reportlab.lib import colors
         from reportlab.lib.pagesizes import letter
+        from reportlab.graphics import renderPDF
+        from reportlab.graphics.barcode import qr
+        from reportlab.graphics.shapes import Drawing
         from reportlab.pdfgen import canvas
     except Exception as exc:
         raise RuntimeError("Falta dependencia reportlab para generar PDF.") from exc
+
+    if payload.get("kind") == "invoice":
+        buffer = io.BytesIO()
+        pdf = canvas.Canvas(buffer, pagesize=letter)
+        width, height = letter
+        
+        # Colors matching Factura1.pdf
+        dark = colors.HexColor("#1d2738") # Dark blue for headers
+        blue = colors.HexColor("#3a76e8") # Blue for important text
+        blue_bg = colors.HexColor("#eef4ff") # Light blue bg
+        border_c = colors.HexColor("#dce6f5") # Light border
+        muted = colors.HexColor("#697e99")
+        dark_text = colors.HexColor("#18253a")
+        black = colors.black
+        white = colors.white
+        
+        margin = 28
+        content_w = width - (margin * 2)
+
+        def money_text(value):
+            return f"${float(value or 0):,.2f}"
+
+        def split_lines(text, max_len=120):
+            raw = str(text or "").strip()
+            if not raw:
+                return ["-"]
+            chunks = []
+            line = ""
+            for word in raw.split():
+                candidate = word if not line else f"{line} {word}"
+                if len(candidate) <= max_len:
+                    line = candidate
+                else:
+                    if line:
+                        chunks.append(line)
+                    line = word
+            if line:
+                chunks.append(line)
+            return chunks or ["-"]
+
+        def wrap_text(text, font_name, font_size, max_width, max_lines=None):
+            raw = str(text or "").strip()
+            if not raw:
+                return ["-"]
+
+            def split_long_word(word):
+                pieces = []
+                current = ""
+                for ch in word:
+                    candidate = f"{current}{ch}"
+                    if pdf.stringWidth(candidate, font_name, font_size) <= max_width:
+                        current = candidate
+                        continue
+                    if current:
+                        pieces.append(current)
+                    current = ch
+                if current:
+                    pieces.append(current)
+                return pieces
+
+            lines = []
+            for paragraph in raw.splitlines():
+                current = ""
+                for word in paragraph.split():
+                    if pdf.stringWidth(word, font_name, font_size) > max_width:
+                        if current:
+                            lines.append(current)
+                            current = ""
+                        lines.extend(split_long_word(word))
+                        continue
+                    candidate = word if not current else f"{current} {word}"
+                    if pdf.stringWidth(candidate, font_name, font_size) <= max_width:
+                        current = candidate
+                        continue
+                    if current:
+                        lines.append(current)
+                    current = word
+                if current:
+                    lines.append(current)
+            if max_lines:
+                return lines[:max_lines] or ["-"]
+            return lines or ["-"]
+
+        def draw_box(x, y, w, h, fill=white, stroke=border_c, radius=6):
+            pdf.setFillColor(fill)
+            pdf.setStrokeColor(stroke)
+            pdf.setLineWidth(1)
+            pdf.roundRect(x, y - h, w, h, radius, stroke=1, fill=1)
+
+        def draw_qr(url, x, y_top, size=78):
+            widget = qr.QrCodeWidget(url or "https://verificacfdi.facturaelectronica.sat.gob.mx")
+            bounds = widget.getBounds()
+            bw = bounds[2] - bounds[0]
+            bh = bounds[3] - bounds[1]
+            drawing = Drawing(size, size, transform=[size / bw, 0, 0, size / bh, 0, 0])
+            drawing.add(widget)
+            renderPDF.draw(drawing, pdf, x, y_top - size)
+
+        pdf.setTitle(f"CFDI {payload.get('number') or payload.get('uuid') or 'factura'}")
+
+        # HEADER Left
+        y = height - 40
+        pdf.setFillColor(dark_text)
+        pdf.setFont("Helvetica-Bold", 9)
+        supplier_lines = wrap_text((payload.get("supplier_name") or "FACTURA").upper(), "Helvetica-Bold", 9, content_w * .5, 2)
+        for idx, line in enumerate(supplier_lines):
+            pdf.drawString(margin, y - (idx * 10), line)
+        
+        y -= 14 + ((len(supplier_lines) - 1) * 10)
+        pdf.setFillColor(blue)
+        pdf.setFont("Helvetica-Bold", 11)
+        pdf.drawString(margin, y, f"RFC: {payload.get('supplier_rfc') or '-'}")
+        
+        y -= 14
+        pdf.setFillColor(muted)
+        pdf.setFont("Helvetica", 9)
+        pdf.drawString(margin, y, f"Régimen Fiscal: {payload.get('issuer_regimen') or '-'}")
+
+        # HEADER Right
+        y_right = height - 40
+        pdf.setFillColor(dark)
+        pdf.roundRect(width - margin - 150, y_right - 10, 150, 24, 4, stroke=0, fill=1)
+        pdf.setFillColor(white)
+        pdf.setFont("Helvetica-Bold", 11)
+        invoice_type = (payload.get("invoice_type") or "INGRESO").upper()
+        pdf.drawCentredString(width - margin - 75, y_right - 2, f"{invoice_type} — {payload.get('number') or '-'}")
+        
+        y_right -= 26
+        pdf.setFillColor(muted)
+        pdf.setFont("Helvetica", 9)
+        date_str = (payload.get('date') or '-').replace('T', ' ')[:19]
+        pdf.drawRightString(width - margin, y_right, f"Fecha: {date_str}")
+        
+        y_right -= 14
+        pdf.drawRightString(width - margin, y_right, f"Lugar de Expedición: {payload.get('place_of_issue') or '-'}")
+        
+        # Divider
+        y = min(y, y_right) - 16
+        pdf.setStrokeColor(dark)
+        pdf.setLineWidth(2)
+        pdf.line(margin, y, width - margin, y)
+
+        # UUID / Cert SAT / Uso CFDI
+        y -= 16
+        draw_box(margin, y, content_w, 40, fill=blue_bg, stroke=colors.HexColor("#b9d1fa"))
+        pdf.setFillColor(blue)
+        pdf.setFont("Helvetica", 6)
+        col_w = content_w / 3
+        pdf.drawString(margin + 12, y - 14, "FOLIO FISCAL (UUID)")
+        pdf.drawString(margin + col_w + 10, y - 14, "NO. CERTIFICADO SAT")
+        pdf.drawString(margin + (col_w * 2) + 10, y - 14, "USO CFDI")
+        
+        pdf.setFillColor(dark_text)
+        pdf.setFont("Courier", 8)
+        pdf.drawString(margin + 12, y - 30, payload.get("uuid") or "-")
+        pdf.drawString(margin + col_w + 10, y - 30, payload.get("no_certificado_sat") or "-")
+        pdf.setFont("Helvetica", 8)
+        pdf.drawString(margin + (col_w * 2) + 10, y - 30, payload.get("cfdi_use") or "-")
+
+        # 4 boxes
+        y -= 52
+        box_w = (content_w - 30) / 4
+        labels = ["FORMA DE PAGO", "MÉTODO DE PAGO", "MONEDA", "NO. CERTIFICADO EMISOR"]
+        vals = [
+            payload.get("payment_form") or "-",
+            payload.get("payment_method") or "-",
+            f"{payload.get('currency') or 'MXN'} — {payload.get('currency_label') or 'Peso Mexicano'}",
+            payload.get("no_certificado") or "-"
+        ]
+        for i in range(4):
+            bx = margin + i * (box_w + 10)
+            draw_box(bx, y, box_w, 36)
+            pdf.setFillColor(muted)
+            pdf.setFont("Helvetica-Bold", 7)
+            pdf.drawString(bx + 8, y - 12, labels[i])
+            pdf.setFillColor(dark_text)
+            pdf.setFont("Helvetica-Bold", 8)
+            v = vals[i]
+            if len(v) > 25:
+                pdf.drawString(bx + 8, y - 24, v[:25])
+                pdf.drawString(bx + 8, y - 32, v[25:50])
+            else:
+                pdf.drawString(bx + 8, y - 26, v)
+
+        # Emisor / Receptor
+        y -= 48
+        party_w = (content_w - 12) / 2
+        draw_box(margin, y, party_w, 90)
+        draw_box(margin + party_w + 12, y, party_w, 90)
+        
+        pdf.setFillColor(muted)
+        pdf.setFont("Helvetica-Bold", 8)
+        pdf.drawString(margin + 10, y - 14, "EMISOR")
+        pdf.drawString(margin + party_w + 22, y - 14, "RECEPTOR")
+        
+        pdf.setStrokeColor(border_c)
+        pdf.setLineWidth(1)
+        pdf.line(margin, y - 20, margin + party_w, y - 20)
+        pdf.line(margin + party_w + 12, y - 20, margin + party_w*2 + 12, y - 20)
+        
+        def draw_party_row(x, y_row, label, value):
+            pdf.setFillColor(muted)
+            pdf.setFont("Helvetica", 6)
+            pdf.drawString(x, y_row, label)
+            pdf.setFillColor(dark_text)
+            pdf.setFont("Helvetica", 6)
+            val_str = str(value or "-")
+            value_x = x + 78
+            available_w = (party_w - 88) if x < (margin + party_w) else (party_w - 88)
+            lines = wrap_text(val_str, "Helvetica", 6, available_w, 3)
+            for idx, line in enumerate(lines):
+                pdf.drawString(value_x, y_row - (idx * 6), line)
+            return max(7, 3 + (len(lines) * 6))
+
+        ey = y - 34
+        ey -= draw_party_row(margin + 10, ey, "RFC", payload.get("supplier_rfc"))
+        ey -= draw_party_row(margin + 10, ey, "RAZÓN SOCIAL", payload.get("supplier_name"))
+        ey -= draw_party_row(margin + 10, ey, "RÉGIMEN FISCAL", payload.get("issuer_regimen"))
+        
+        ry = y - 34
+        rx = margin + party_w + 22
+        ry -= draw_party_row(rx, ry, "RFC", payload.get("receiver_rfc"))
+        ry -= draw_party_row(rx, ry, "RAZÓN SOCIAL", payload.get("receiver_name"))
+        ry -= draw_party_row(rx, ry, "DOMICILIO FISCAL", payload.get("receiver_zip"))
+        ry -= draw_party_row(rx, ry, "RÉGIMEN FISCAL", payload.get("receiver_regimen"))
+
+        # CONCEPTOS
+        y -= 106
+        pdf.setFillColor(dark_text)
+        pdf.setFont("Helvetica-Bold", 10)
+        pdf.drawString(margin, y, "CONCEPTOS")
+        y -= 16
+        
+        pdf.setFillColor(dark)
+        pdf.rect(margin, y - 14, content_w, 14, stroke=0, fill=1)
+        pdf.setFillColor(white)
+        pdf.setFont("Helvetica-Bold", 7)
+        col = {
+            "idx": margin + 6,
+            "clave": margin + 26,
+            "desc": margin + 74,
+            "cant": margin + 282,
+            "unidad": margin + 318,
+            "punit": margin + 404,
+            "descuento": margin + 474,
+            "importe": margin + content_w - 6,
+        }
+        headers = [
+            ("#", col["idx"]),
+            ("CLAVE", col["clave"]),
+            ("DESCRIPCIÓN", col["desc"]),
+            ("CANT.", col["cant"] - 16),
+            ("UNIDAD", col["unidad"]),
+            ("P. UNITARIO", col["punit"] - 58),
+            ("DESCUENTO", col["descuento"] - 62),
+            ("IMPORTE", col["importe"] - 52),
+        ]
+        for text, offset in headers:
+            pdf.drawString(offset, y - 10, text)
+        y -= 22
+        
+        for item in payload.get("items", []):
+            if y < 150:
+                pdf.showPage()
+                y = height - 50
+            pdf.setFillColor(dark_text)
+            pdf.setFont("Helvetica", 8)
+            
+            pdf.drawString(col["idx"], y, str(item.get("index") or "-"))
+            pdf.drawString(col["clave"], y, str(item.get("item_code") or "-")[:10])
+            
+            desc_width = col["cant"] - col["desc"] - 12
+            desc_lines = wrap_text(item.get("description") or "-", "Helvetica", 8, desc_width, 4)
+            for i, line in enumerate(desc_lines):
+                pdf.drawString(col["desc"], y - (i * 9), line)
+                
+            y_next = y - (len(desc_lines) * 9)
+            
+            for tax in item.get("taxes", [])[:2]:
+                pdf.setFillColor(muted)
+                pdf.setFont("Helvetica", 7)
+                for tax_line in wrap_text(f"↳ {tax.get('tax')} {tax.get('rate')}: {money_text(tax.get('amount'))}", "Helvetica", 7, desc_width, 2):
+                    pdf.drawString(col["desc"], y_next, tax_line)
+                    y_next -= 8
+            
+            pdf.setFillColor(dark_text)
+            pdf.setFont("Helvetica", 8)
+            pdf.drawRightString(col["cant"], y, f"{float(item.get('qty') or 0):.2f}".rstrip("0").rstrip("."))
+            pdf.drawString(col["unidad"], y, str(item.get("unit_code") or item.get("unit") or "-")[:8])
+            pdf.drawRightString(col["punit"], y, money_text(item.get("unit_price")))
+            pdf.drawRightString(col["descuento"], y, "$0.00")
+            pdf.drawRightString(col["importe"], y, money_text(item.get("amount")))
+            
+            y = min(y - 16, y_next)
+            pdf.setStrokeColor(border_c)
+            pdf.line(margin, y, margin + content_w, y)
+            y -= 10
+
+        if y < 150:
+            pdf.showPage()
+            y = height - 50
+            
+        pdf.setFillColor(dark_text)
+        pdf.setFont("Helvetica-Bold", 10)
+        pdf.drawString(margin, y, "DESGLOSE DE IMPUESTOS")
+        y -= 16
+        
+        pdf.setFillColor(colors.HexColor("#f8fbff"))
+        pdf.rect(margin, y - 14, content_w, 14, stroke=0, fill=1)
+        pdf.setStrokeColor(border_c)
+        pdf.line(margin, y, margin + content_w, y)
+        pdf.line(margin, y - 14, margin + content_w, y - 14)
+        
+        pdf.setFillColor(muted)
+        pdf.setFont("Helvetica-Bold", 7)
+        tax_col = {
+            "tipo": margin + 6,
+            "impuesto": margin + 72,
+            "factor": margin + 190,
+            "tasa": margin + 286,
+            "base": margin + 424,
+            "importe": margin + content_w - 6,
+        }
+        tax_h = [
+            ("TIPO", tax_col["tipo"]),
+            ("IMPUESTO", tax_col["impuesto"]),
+            ("TIPO FACTOR", tax_col["factor"]),
+            ("TASA", tax_col["tasa"]),
+            ("BASE", tax_col["base"] - 36),
+            ("IMPORTE", tax_col["importe"] - 48),
+        ]
+        for text, offset in tax_h:
+            pdf.drawString(offset, y - 10, text)
+            
+        y -= 24
+        for tax in payload.get("tax_breakdown", []):
+            pdf.setFillColor(dark_text)
+            pdf.setFont("Helvetica", 8)
+            pdf.drawString(tax_col["tipo"], y, str(tax.get("type") or "-")[:10])
+            pdf.drawString(tax_col["impuesto"], y, str(tax.get("tax") or "-")[:18])
+            pdf.drawString(tax_col["factor"], y, str(tax.get("factor_type") or "-")[:8])
+            pdf.drawString(tax_col["tasa"], y, tax.get("rate") or "-")
+            pdf.drawRightString(tax_col["base"], y, money_text(tax.get("base")))
+            pdf.drawRightString(tax_col["importe"], y, money_text(tax.get("amount")))
+            y -= 12
+            
+        pdf.setStrokeColor(border_c)
+        pdf.line(margin, y + 6, margin + content_w, y + 6)
+        
+        y -= 8
+        pdf.setFillColor(muted)
+        pdf.setFont("Helvetica-Oblique", 8)
+        words = payload.get('total_words') or '-'
+        words_lines = wrap_text(f"Total con letra: {words}", "Helvetica-Oblique", 8, content_w - 210, 3)
+        for idx, line in enumerate(words_lines):
+            pdf.drawString(margin, y - (idx * 10), line)
+        
+        tot_x = margin + content_w - 180
+        pdf.setFillColor(dark_text)
+        pdf.setFont("Helvetica", 9)
+        pdf.drawString(tot_x, y, "Subtotal")
+        pdf.drawRightString(margin + content_w - 6, y, money_text(payload.get("subtotal")))
+        
+        y -= 14
+        pdf.drawString(tot_x, y, f"IVA ({payload.get('tax_rate') or '0.00%'})")
+        pdf.drawRightString(margin + content_w - 6, y, money_text(payload.get("iva_total")))
+        
+        y -= 16
+        pdf.setFillColor(dark)
+        pdf.rect(tot_x - 10, y - 6, 196, 20, stroke=0, fill=1)
+        pdf.setFillColor(white)
+        pdf.setFont("Helvetica-Bold", 10)
+        pdf.drawString(tot_x, y, "TOTAL")
+        pdf.drawRightString(margin + content_w - 6, y, money_text(payload.get("total")))
+
+        y = y - 34 - (max(len(words_lines) - 1, 0) * 10)
+        if y < 190:
+            pdf.showPage()
+            y = height - 50
+
+        qr_size = 96
+        draw_qr(payload.get("qr_url"), margin, y, qr_size)
+
+        text_x = margin + qr_size + 16
+        text_w = content_w - qr_size - 16
+        pdf.setFillColor(blue)
+        pdf.setFont("Helvetica-Bold", 7)
+        
+        ty = y - 2
+        pdf.drawString(text_x, ty, "SELLO DIGITAL DEL EMISOR")
+        ty -= 8
+        pdf.setFillColor(muted)
+        pdf.setFont("Courier", 5.5)
+        for line in wrap_text(payload.get("sello_emisor"), "Courier", 5.5, text_w, 5):
+            pdf.drawString(text_x, ty, line)
+            ty -= 6
+            
+        ty -= 4
+        pdf.setFillColor(blue)
+        pdf.setFont("Helvetica-Bold", 7)
+        pdf.drawString(text_x, ty, "SELLO DIGITAL DEL SAT")
+        ty -= 8
+        pdf.setFillColor(muted)
+        pdf.setFont("Courier", 5.5)
+        for line in wrap_text(payload.get("sello_sat"), "Courier", 5.5, text_w, 5):
+            pdf.drawString(text_x, ty, line)
+            ty -= 6
+            
+        ty -= 4
+        pdf.setFillColor(blue)
+        pdf.setFont("Helvetica-Bold", 7)
+        pdf.drawString(text_x, ty, "CADENA ORIGINAL DEL COMPLEMENTO DE CERTIFICACIÓN DEL SAT")
+        ty -= 8
+        pdf.setFillColor(muted)
+        pdf.setFont("Courier", 5.5)
+        for line in wrap_text(payload.get("cadena_tfd"), "Courier", 5.5, text_w, 5):
+            pdf.drawString(text_x, ty, line)
+            ty -= 6
+            
+        ty -= 4
+        pdf.setFillColor(blue)
+        pdf.setFont("Helvetica-Bold", 7)
+        pdf.drawString(text_x, ty, "FECHA DE TIMBRADO")
+        pdf.drawString(text_x + 150, ty, "RFC PROVEEDOR DE CERTIFICACIÓN")
+        ty -= 8
+        pdf.setFillColor(muted)
+        pdf.setFont("Courier", 6)
+        pdf.drawString(text_x, ty, (payload.get("timbrado_date") or "-").replace("T", " ")[:19])
+        pdf.drawString(text_x + 150, ty, payload.get("certifier_rfc") or "-")
+        
+        pdf.setFillColor(muted)
+        pdf.setFont("Helvetica-Oblique", 7)
+        pdf.drawCentredString(width / 2, 20, "Este documento es una representación impresa de un CFDI")
+        pdf.drawCentredString(width / 2, 12, "Generado por CFDI PDF Generator — Verificable en https://verificacfdi.facturaelectronica.sat.gob.mx")
+        
+        pdf.save()
+        buffer.seek(0)
+        return buffer.getvalue()
+
 
     buffer = io.BytesIO()
     pdf = canvas.Canvas(buffer, pagesize=letter)
@@ -2769,6 +3427,27 @@ def get_document_pdf(kind, document_id):
     )
 
 
+@app.route("/api/documents/invoice/<document_id>/xml")
+@require_api_key
+def get_invoice_xml(document_id):
+    with db() as conn:
+        row = conn.execute(
+            "SELECT folio, xml_content FROM invoices WHERE uuid = ?",
+            (document_id,),
+        ).fetchone()
+    if not row or not row["xml_content"]:
+        return jsonify({"error": "XML no encontrado"}), 404
+    filename = re.sub(r"[^A-Za-z0-9._-]+", "_", f"invoice-{row['folio'] or document_id}.xml")
+    return Response(
+        row["xml_content"],
+        mimetype="application/xml",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
 @app.route("/api/imported/overview")
 @require_api_key
 def imported_overview():
@@ -2956,6 +3635,32 @@ def sat_download():
     if date_from_dt > date_to_dt:
         return jsonify({"error": "La fecha inicial no puede ser posterior a la fecha final"}), 400
 
+    resumable_request_id = None
+    with db() as conn:
+        resumable_job = conn.execute(
+            """
+            SELECT request_id, status, error_message
+            FROM sat_download_jobs
+            WHERE request_type = ?
+              AND date_from = ?
+              AND date_to = ?
+              AND request_id IS NOT NULL
+              AND TRIM(request_id) <> ''
+              AND (
+                  status IN ('REQUESTED', 'VERIFYING')
+                  OR (
+                      status = 'ERROR'
+                      AND COALESCE(error_message, '') LIKE 'Error verificando estado: Se agotaron los %'
+                  )
+              )
+            ORDER BY created_at DESC
+            LIMIT 1
+            """,
+            (request_type, date_from, date_to),
+        ).fetchone()
+    if resumable_job:
+        resumable_request_id = str(resumable_job["request_id"] or "").strip() or None
+
     if not sat_download_lock.acquire(blocking=False):
         return jsonify({"error": "Ya hay una descarga SAT en proceso. Espera a que termine antes de iniciar otra.", "busy": True}), 409
 
@@ -2964,10 +3669,22 @@ def sat_download():
         conn.execute(
             """
             INSERT INTO sat_download_jobs
-                (id, request_type, date_from, date_to, status, progress_message, created_at)
-            VALUES (?, ?, ?, ?, 'PROCESSING', ?, ?)
+                (id, request_type, date_from, date_to, status, request_id, progress_message, created_at)
+            VALUES (?, ?, ?, ?, 'PROCESSING', ?, ?, ?)
             """,
-            (job_id, request_type, date_from, date_to, "Preparando solicitud SAT.", now()),
+            (
+                job_id,
+                request_type,
+                date_from,
+                date_to,
+                resumable_request_id,
+                (
+                    "Reanudando solicitud SAT existente."
+                    if resumable_request_id
+                    else "Preparando solicitud SAT."
+                ),
+                now(),
+            ),
         )
 
     def _worker():
@@ -3013,7 +3730,13 @@ def sat_download():
 
         try:
             downloader = SatDownloader()
-            result = downloader.execute_full_flow(date_from, date_to, request_type, progress_callback=progress)
+            result = downloader.execute_full_flow(
+                date_from,
+                date_to,
+                request_type,
+                progress_callback=progress,
+                existing_request_id=resumable_request_id,
+            )
             if result["status"] == "error":
                 update_job(
                     status="ERROR",
@@ -3060,15 +3783,52 @@ def sat_download():
                 except Exception as exc:
                     import_errors.append({"file": xml_item["filename"], "error": str(exc)})
 
+            recovered_existing_xmls = 0
+            if (
+                xmls_imported == 0
+                and int(result.get("packages_count") or 0) > 0
+                and result.get("download_errors")
+            ):
+                with db() as conn:
+                    recovered_existing_xmls = int(
+                        conn.execute(
+                            """
+                            SELECT COUNT(*)
+                            FROM sat_invoice_repository
+                            WHERE request_type = ?
+                              AND date_from = ?
+                              AND date_to = ?
+                            """,
+                            (request_type, date_from, date_to),
+                        ).fetchone()[0]
+                    )
+                if recovered_existing_xmls > 0:
+                    xmls_imported = recovered_existing_xmls
+
             if xmls_imported > 0:
                 run_global_reconciliation()
 
             final_status = "COMPLETED" if result["status"] != "no_data" else "NO_DATA"
+            final_message = (
+                f"Descarga SAT completada. Facturas importadas: {xmls_imported}."
+                if final_status == "COMPLETED"
+                else "El SAT no encontró facturas para el rango solicitado."
+            )
+            final_error_message = None
+            if recovered_existing_xmls > 0:
+                final_message = f"Paquete SAT ya descargado previamente. Facturas disponibles: {xmls_imported}."
+            elif int(result.get("packages_count") or 0) > 0 and xmls_imported == 0 and result.get("download_errors"):
+                final_status = "ERROR"
+                final_error_message = "; ".join(
+                    f"{item.get('package_id')}: {item.get('error')}"
+                    for item in result.get("download_errors", [])
+                )[:2000]
+                final_message = final_error_message or "No fue posible descargar los paquetes SAT."
             with db() as conn:
                 conn.execute(
                     """
                     UPDATE sat_download_jobs
-                    SET status=?, request_id=?, packages_count=?, xmls_imported=?, progress_message=?, completed_at=?
+                    SET status=?, request_id=?, packages_count=?, xmls_imported=?, progress_message=?, error_message=?, completed_at=?
                     WHERE id=?
                     """,
                     (
@@ -3076,11 +3836,8 @@ def sat_download():
                         result.get("request_id"),
                         result["packages_count"],
                         xmls_imported,
-                        (
-                            f"Descarga SAT completada. Facturas importadas: {xmls_imported}."
-                            if final_status == "COMPLETED"
-                            else "El SAT no encontró facturas para el rango solicitado."
-                        ),
+                        final_message,
+                        final_error_message,
                         now(),
                         job_id,
                     ),
@@ -3170,7 +3927,20 @@ def sat_repository():
             LIMIT 500
             """
         ).fetchall()
-    return jsonify({"invoices": [dict(row) for row in rows]})
+    invoices = []
+    for row in rows:
+        payload = build_invoice_document(row["invoice_uuid"]) or {}
+        merged = dict(row)
+        merged.update({
+            "payment_method": payload.get("payment_method", "-"),
+            "payment_method_code": payload.get("payment_method_code", ""),
+            "payment_form": payload.get("payment_form", "-"),
+            "payment_form_code": payload.get("payment_form_code", ""),
+            "currency_label": payload.get("currency_label", row["currency"] or "MXN"),
+            "invoice_type": payload.get("invoice_type", "Factura"),
+        })
+        invoices.append(merged)
+    return jsonify({"invoices": invoices})
 
 
 if __name__ == "__main__":

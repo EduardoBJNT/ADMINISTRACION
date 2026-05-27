@@ -112,6 +112,67 @@
     .sheet-btn { border: 1px solid #d5dfed; border-radius: 12px; background: #f6f8fc; color: #314867; padding: 12px 10px; font-weight: 800; font-size: 12px; cursor: pointer; }
     .sheet-btn.primary { background: linear-gradient(180deg, #3d7bed, #2a67d0); color: #fff; border-color: #2a67d0; }
     .hidden-sheet { display: none; }
+    .doc-tag { border: 1px solid #dce6f5; border-radius: 16px; background: #fff; overflow: hidden; box-shadow: 0 12px 30px rgba(15, 37, 63, .06); }
+    .doc-tag h3 { margin: 0; padding: 12px 16px; border-bottom: 1px solid #e7eef8; color: #22334f; font-size: 14px; }
+    #fichaFac h3 { display: none; }
+    #fichaFac.hidden { display: none; }
+    .doc-grid { padding: 0; }
+    .actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 16px; border-top: 1px solid #e7eef8; background: #fbfdff; }
+    .actions .btn { min-height: 44px; }
+    .actions .btn.full, .actions .btn.primary { background: linear-gradient(180deg, #3d7bed, #2a67d0); color: #fff; border-color: #2a67d0; }
+    .invoice-card { padding: 0; }
+    .invoice-card-head { padding: 18px 20px 14px; border-bottom: 1px solid #e7eef8; }
+    .invoice-card-head strong { display: block; color: #18253a; font-size: 18px; line-height: 1.05; text-transform: uppercase; }
+    .invoice-card-head span { display: block; margin-top: 8px; color: #2d74ef; font-weight: 800; font-size: 12px; }
+    .invoice-card-amount { margin: 16px 20px 0; border-radius: 12px; background: #f4f7fb; padding: 14px 16px; }
+    .invoice-card-amount strong { display: block; color: #18253a; font-size: 21px; }
+    .invoice-card-amount span { display: block; margin-top: 3px; color: #697e99; font-size: 12px; font-weight: 700; }
+    .invoice-card-type { margin: 12px 20px 0; border-radius: 12px; background: #fff1f1; padding: 14px 16px; }
+    .invoice-card-type strong { display: block; color: #df4b4b; font-size: 16px; }
+    .invoice-card-type span { display: block; margin-top: 3px; color: #697e99; font-size: 12px; font-weight: 700; }
+    .invoice-card-section { padding: 18px 20px 0; }
+    .invoice-card-section h4 { margin: 0 0 10px; color: #617896; font-size: 12px; letter-spacing: .03em; text-transform: uppercase; }
+    .invoice-card-facts { border-top: 1px solid #edf2f8; }
+    .invoice-card-row { display: grid; grid-template-columns: 128px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid #edf2f8; align-items: start; }
+    .invoice-card-row label { color: #647b98; font-weight: 700; font-size: 12px; }
+    .invoice-card-row value { color: #1c2a40; font-weight: 800; font-size: 12px; text-align: right; word-break: break-word; }
+    .invoice-card-empty { padding: 18px 20px; color: #7086a6; font-size: 12px; }
+    .preview-modal-overlay { position: fixed; inset: 0; background: rgba(12,25,45,.45); z-index: 60; display: none; align-items: center; justify-content: center; padding: 12px; }
+    .preview-modal-overlay.open { display: flex; }
+    .preview-modal { width: min(1240px, 96vw); max-height: 94vh; background: #fff; border-radius: 18px; box-shadow: 0 30px 70px rgba(12,25,45,.28); overflow: hidden; display: grid; grid-template-rows: auto 1fr auto; }
+    .preview-modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid #e7eef8; }
+    .preview-modal-head strong { color: #1a2740; font-size: 14px; }
+    .preview-modal-close { border: 1px solid #d7e2f0; background: #fff; border-radius: 10px; width: 32px; height: 32px; cursor: pointer; color: #5d7597; }
+    .preview-modal-body { overflow: auto; background: #f4f7fb; padding: 0; }
+    .preview-modal-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 18px; border-top: 1px solid #e7eef8; background: #fff; }
+    .invoice-preview-page { background: #fff; margin: 0 auto; padding: 0 0 26px; min-height: 100%; }
+    .invoice-preview-header { padding: 20px 28px 16px; border-bottom: 4px solid #1e2637; display: grid; grid-template-columns: 1fr auto; gap: 16px; }
+    .invoice-preview-header h1 { margin: 0; color: #18253a; font-size: 24px; line-height: 1.02; text-transform: uppercase; }
+    .invoice-preview-header .rfc { margin-top: 6px; color: #3a76e8; font-weight: 800; font-size: 12px; }
+    .invoice-preview-header .regimen { margin-top: 4px; color: #697e99; font-size: 12px; }
+    .invoice-preview-badge { align-self: start; background: #1d2738; color: #fff; padding: 8px 14px; border-radius: 4px; font-weight: 800; font-size: 13px; }
+    .invoice-preview-meta { margin-top: 10px; color: #697e99; font-size: 12px; text-align: right; }
+    .invoice-preview-strip { margin: 12px 28px 0; border: 1px solid #9fc1f3; background: #eaf2ff; border-radius: 5px; padding: 12px 14px; display: grid; grid-template-columns: 1fr auto; gap: 12px; }
+    .invoice-preview-strip strong { display: block; color: #3a76e8; font-size: 11px; letter-spacing: .08em; }
+    .invoice-preview-strip .value { margin-top: 4px; color: #253753; font-weight: 800; font-family: Menlo, Monaco, monospace; font-size: 12px; }
+    .invoice-preview-mini-grid { margin: 10px 28px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .invoice-preview-mini-box, .invoice-preview-party { border: 1px solid #dce6f5; border-radius: 7px; background: #fff; padding: 10px 12px; }
+    .invoice-preview-mini-box strong, .invoice-preview-party strong, .invoice-preview-table-title { display: block; color: #7a8da7; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 6px; }
+    .invoice-preview-mini-box span, .invoice-preview-party div { color: #1d2738; font-size: 12px; font-weight: 700; }
+    .invoice-preview-party-grid { margin: 10px 28px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .invoice-preview-table-wrap { margin: 12px 28px 0; }
+    .invoice-preview-table-title { color: #1d2738; font-size: 12px; margin-bottom: 8px; }
+    .invoice-preview-table { width: 100%; border-collapse: collapse; min-width: 0; font-size: 12px; }
+    .invoice-preview-table thead th { background: #1d2738; color: #fff; padding: 8px 10px; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+    .invoice-preview-table td { padding: 8px 10px; border-bottom: 1px solid #e7eef8; vertical-align: top; color: #22334f; }
+    .invoice-preview-table .tax-line { color: #7a8da7; font-size: 11px; margin-top: 4px; }
+    .invoice-preview-tax-wrap { margin: 12px 28px 0; }
+    .invoice-preview-totals { margin: 14px 28px 0; display: grid; grid-template-columns: 1fr 260px; gap: 16px; align-items: start; }
+    .invoice-preview-total-words { color: #556d8e; font-size: 12px; }
+    .invoice-preview-total-box { background: #f4f7fb; border-radius: 10px; padding: 14px 16px; }
+    .invoice-preview-total-box-row { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; color: #22334f; font-size: 12px; }
+    .invoice-preview-total-box-row.total { font-weight: 800; font-size: 15px; margin-top: 10px; }
+    @media (max-width: 900px) { .invoice-preview-mini-grid, .invoice-preview-party-grid, .invoice-preview-totals { grid-template-columns: 1fr; } }
     .cell-link { color: #20314d; font-weight: 800; cursor: pointer; }
     .cell-link.subtle { color: #617896; font-weight: 700; }
     .cell-link:hover { text-decoration: underline; text-underline-offset: 2px; }
@@ -134,26 +195,59 @@
     .tab-filters { display: grid; grid-template-columns: 1fr 170px 170px 170px; gap: 8px; margin-bottom: 10px; }
     .tab-filters .input, .tab-filters .select { height: 34px; }
     .mini-tag { display: inline-flex; border: 1px solid #d6e2f4; border-radius: 999px; background: #f3f8ff; color: #416290; padding: 2px 7px; font-size: 10px; margin: 0 4px 4px 0; }
-    .sat-inline-card { border: 1px solid #dbe6f5; border-radius: 14px; background: linear-gradient(180deg, #fbfdff, #f5f9ff); padding: 14px; margin-bottom: 12px; }
-    .sat-inline-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
-    .sat-inline-head strong { display: block; color: #1f3453; font-size: 16px; }
-    .sat-inline-head span { display: block; color: #6882a3; font-size: 12px; margin-top: 3px; }
-    .sat-inline-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .sat-inline-form { display: grid; grid-template-columns: 180px 180px minmax(180px, 1fr) 220px auto; gap: 10px; align-items: end; margin-top: 12px; }
-    .sat-inline-note { margin: 8px 0 0; font-size: 11px; color: #7188a7; line-height: 1.55; }
-    .sat-inline-split { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 12px; margin-top: 14px; }
-    .sat-inline-pane { border: 1px solid #e1e9f5; border-radius: 12px; background: #fff; padding: 10px; min-width: 0; }
-    .sat-inline-pane-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .sat-inline-pane-head strong { color: #587194; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; }
+    .sat-inline-card { border: 1px solid #dbe6f5; border-radius: 18px; background: linear-gradient(180deg, #fcfdff, #f4f8ff); padding: 18px; margin-bottom: 0; display: grid; gap: 16px; min-height: calc(100vh - 128px); }
+    .sat-inline-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+    .sat-inline-head strong { display: block; color: #17365d; font-size: 22px; }
+    .sat-inline-head span { display: block; color: #6882a3; font-size: 13px; margin-top: 5px; }
+    .sat-inline-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .sat-repo-shell { display: grid; gap: 14px; min-height: 0; }
+    .sat-repo-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .sat-repo-toolbar strong { color: #587194; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }
+    .sat-repo-meta { color: #7388a5; font-size: 12px; }
+    .sat-repo-filters { display: grid; grid-template-columns: minmax(240px, 2fr) repeat(3, minmax(160px, 1fr)) minmax(220px, 1.2fr) auto; gap: 10px; align-items: end; }
+    .sat-filter-field label { display: block; margin-bottom: 5px; color: #607796; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+    .sat-filter-field input, .sat-filter-field select { width: 100%; border: 1px solid #d4deed; border-radius: 10px; background: #fff; padding: 9px 11px; font-size: 13px; color: #1f2a3a; }
+    .sat-filter-range { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .sat-filter-btn { min-height: 40px; padding-inline: 16px; }
+    .sat-repo-frame {
+      border: 1px solid #dce6f5; border-radius: 14px; background: #fff;
+      min-height: 0; height: calc(100vh - 280px); overflow: auto;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+    }
+    .sat-repo-table { min-width: 1240px; width: 100%; border-collapse: separate; border-spacing: 0; }
+    .sat-repo-table thead th {
+      position: sticky; top: 0; z-index: 1; background: #eef4fc; color: #44658e;
+      font-size: 11px; text-transform: uppercase; letter-spacing: .08em; padding: 12px 14px; text-align: left;
+      border-bottom: 1px solid #d6e2f3;
+    }
+    .sat-repo-table tbody td { padding: 12px 14px; border-bottom: 1px solid #edf2f8; color: #24384f; vertical-align: top; white-space: nowrap; }
+    .sat-repo-table tbody tr:hover { background: #f7fbff; }
+    .sat-repo-name { font-weight: 800; color: #1f2a3a; font-size: 13px; }
+    .sat-repo-sub { color: #7a8da7; font-size: 11px; margin-top: 3px; font-family: Menlo, Monaco, monospace; }
+    .sat-method-pill, .sat-currency-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 46px; padding: 4px 10px; border-radius: 999px; border: 1px solid; font-size: 11px; font-weight: 800; }
+    .sat-method-pill { color: #c16212; background: #fff7ed; border-color: #fdc98f; }
+    .sat-currency-pill { color: #2563eb; background: #eff6ff; border-color: #bfdbfe; }
+    .sat-row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+    .sat-action-btn { width: 34px; height: 34px; border: 1px solid #d9e4f2; border-radius: 8px; background: #fff; color: #5b7190; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 15px; }
+    .sat-action-btn:hover { background: #f4f8ff; border-color: #b9cbe5; color: #234c86; }
     .invoice-origin-tag { display: inline-flex; border-radius: 999px; border: 1px solid #d7e4f4; background: #f4f8ff; color: #47658e; padding: 2px 7px; font-size: 10px; font-weight: 800; }
     .invoice-origin-tag.sat { background: #e9f5ff; border-color: #bdd8f7; color: #1f5ea8; }
+    .sat-hidden-pane { display: none; }
+    .shell.sat-focus .topbar,
+    .shell.sat-focus .compact-head { display: none; }
+    .shell.sat-focus + section,
+    .shell.sat-focus .main { padding-top: 0; }
+    .shell.sat-focus #view-facturas .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+    .sat-sortable { cursor: pointer; user-select: none; }
+    .sat-sortable .sort-indicator { margin-left: 6px; color: #8ba0bb; font-size: 10px; }
+    .sat-sortable.active .sort-indicator { color: #2a67d0; }
 
     .toast-wrap { position: fixed; right: 14px; bottom: 14px; display: grid; gap: 8px; z-index: 40; }
     .toast { background: #102a4b; color: #eef5ff; border-radius: 10px; padding: 10px 12px; min-width: 260px; font-size: 12px; }
     .toast.ok { background: #184f38; } .toast.err { background: #672f2f; }
 
-    @media (max-width: 1180px) { .imports { grid-template-columns: 1fr; } .tab-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sat-inline-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sat-inline-split { grid-template-columns: 1fr; } }
-    @media (max-width: 780px) { .shell, .shell.collapsed { grid-template-columns: 1fr; } .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 1180px) { .imports { grid-template-columns: 1fr; } .tab-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .shell.sat-focus #view-facturas .workspace { grid-template-columns: 1fr; } .sat-repo-frame { height: 60vh; } .sat-repo-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 780px) { .shell, .shell.collapsed { grid-template-columns: 1fr; } .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sat-inline-card { min-height: auto; padding: 14px; } .sat-repo-frame { height: 52vh; } .sat-repo-filters { grid-template-columns: 1fr; } .sat-filter-range { grid-template-columns: 1fr; } }
 
     /* === SAT Modal === */
     .sat-modal-overlay {
@@ -164,7 +258,7 @@
     .sat-modal-overlay.open { opacity: 1; pointer-events: auto; }
     .sat-modal {
       background: #fff; border-radius: 18px; box-shadow: 0 24px 60px rgba(12,25,45,.28);
-      width: min(540px, 96vw); padding: 0; overflow: hidden;
+      width: min(640px, 96vw); padding: 0; overflow: hidden;
       transform: translateY(16px); transition: transform .22s ease;
     }
     .sat-modal-overlay.open .sat-modal { transform: translateY(0); }
@@ -185,6 +279,7 @@
       color: #fff; border-radius: 10px; width: 30px; height: 30px; cursor: pointer; font-size: 16px;
     }
     .sat-modal-body { padding: 22px; display: grid; gap: 16px; }
+    .sat-modal-form { display: grid; grid-template-columns: 150px 160px minmax(0, 1fr); gap: 12px; align-items: end; }
     .sat-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .sat-field label { display: block; font-size: 11px; font-weight: 800; color: #5a7099; margin-bottom: 5px; text-transform: uppercase; letter-spacing: .06em; }
     .sat-field input, .sat-field select {
@@ -244,7 +339,7 @@
       color: #fff; border-color: #2360b8;
     }
     .sat-btn:disabled { opacity: .5; cursor: not-allowed; }
-    .sat-jobs-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 10px; }
+    .sat-jobs-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 10px; min-width: 760px; }
     .sat-jobs-table th { background: #f0f5fc; color: #5a7099; font-size: 10px; text-transform: uppercase; letter-spacing: .07em; padding: 7px 9px; border-bottom: 1px solid #dce6f5; text-align: left; }
     .sat-jobs-table td { padding: 7px 9px; border-bottom: 1px solid #edf2f8; color: #2a3d56; vertical-align: top; }
     .sat-job-pill { display: inline-flex; border-radius: 999px; padding: 2px 8px; font-size: 10px; font-weight: 800; border: 1px solid; }
@@ -257,10 +352,9 @@
     .sat-job-pill.DOWNLOADING,
     .sat-job-pill.IMPORTING { background: #eef4ff; color: #265fbe; border-color: #b9d1fa; }
     .sat-job-pill.NO_DATA { background: #f4f7fb; color: #4e6a8c; border-color: #d0dced; }
-    .sat-repo-wrap { margin-top: 12px; border: 1px solid #e4ecf8; border-radius: 10px; max-height: 210px; overflow: auto; }
-    .sat-repo-table { width: 100%; border-collapse: collapse; font-size: 11px; }
-    .sat-repo-table th { background: #f0f5fc; color: #5a7099; font-size: 10px; text-transform: uppercase; letter-spacing: .07em; padding: 7px 9px; border-bottom: 1px solid #dce6f5; text-align: left; }
-    .sat-repo-table td { padding: 7px 9px; border-bottom: 1px solid #edf2f8; color: #2a3d56; vertical-align: top; }
+    .sat-history-modal .sat-modal { width: min(980px, 96vw); }
+    .sat-history-wrap { border: 1px solid #dce6f5; border-radius: 12px; overflow: auto; max-height: 62vh; background: #fff; }
+    @media (max-width: 780px) { .sat-modal-form { grid-template-columns: 1fr; } .sat-history-modal .sat-modal { width: min(96vw, 96vw); } }
     .sat-repo-row { cursor: pointer; }
     .sat-repo-row:hover { background: #f6f9ff; }
     .btn.sat-trigger {
@@ -491,104 +585,69 @@
               <section class="sat-inline-card" id="satCenter">
                 <div class="sat-inline-head">
                   <div>
-                    <strong>Descarga Masiva SAT</strong>
-                    <span>Descarga recibidas o emitidas, actualiza por UUID y anexa todo al repositorio de Facturas.</span>
+                    <strong>Repositorio SAT</strong>
+                    <span>Vista principal de CFDIs descargados desde el SAT, con navegación completa y repositorio persistente por UUID.</span>
                   </div>
                   <div class="sat-inline-actions">
-                    <button class="btn sat-trigger" id="satRunBtn" onclick="runSatDownload()">⬇ Descargar SAT</button>
-                    <button class="btn" onclick="ensureSatCenterLoaded(true)">Actualizar SAT</button>
+                    <button class="btn sat-trigger" type="button" onclick="openSatDownloadWidget()">Descarga Masiva SAT</button>
+                    <button class="btn" type="button" onclick="openSatHistoryWidget()">Historial de cargas</button>
+                    <button class="btn" type="button" onclick="loadSatRepository()">Actualizar repositorio</button>
                   </div>
                 </div>
                 <div id="satConfigPill" class="sat-config-pill warn">
                   <div class="sat-config-dot"></div>
                   <span id="satConfigText">Verificando configuración FIEL...</span>
                 </div>
-                <div class="sat-inline-form">
-                  <div class="sat-field">
-                    <label for="satRangeMode">Modo de descarga</label>
-                    <select id="satRangeMode">
-                      <option value="month">Mes completo</option>
-                      <option value="range">Rango de fechas</option>
-                    </select>
-                  </div>
-                  <div class="sat-field" id="satMonthWrap">
-                    <label for="satMonth">Mes</label>
-                    <input type="month" id="satMonth">
-                  </div>
-                  <div class="sat-field" id="satRangeWrap">
-                    <label for="satDateFrom">Rango</label>
-                    <div class="sat-field-row">
-                      <input type="date" id="satDateFrom">
-                      <input type="date" id="satDateTo">
+                <div class="sat-repo-shell">
+                  <div class="sat-repo-filters">
+                    <div class="sat-filter-field">
+                      <label for="satRepoSearch">Buscar por nombre o RFC:</label>
+                      <input id="satRepoSearch" type="text" placeholder="Ej: ACME o ACM850101..." />
                     </div>
-                  </div>
-                  <div class="sat-field">
-                    <label for="satRequestType">Tipo de facturas</label>
-                    <select id="satRequestType">
-                      <option value="received">Recibidas (proveedores)</option>
-                      <option value="issued">Emitidas</option>
-                    </select>
-                  </div>
-                  <div class="sat-field">
-                    <label>&nbsp;</label>
-                    <button class="btn primary" style="width:100%" onclick="runSatDownload()">Ejecutar descarga</button>
-                  </div>
-                </div>
-                <p class="sat-inline-note">
-                  El SAT permite máximo <strong>31 días</strong> por solicitud. Cada descarga actualiza solo las facturas nuevas o cambiadas y conserva un repositorio permanente por UUID.
-                </p>
-                <div class="sat-progress-wrap" id="satProgressWrap">
-                  <div class="sat-progress-label" id="satProgressLabel">Preparando solicitud SAT...</div>
-                  <div class="sat-progress-bar"><div class="sat-progress-fill" id="satProgressFill"></div></div>
-                </div>
-                <div class="sat-result" id="satResult">
-                  <div class="sat-result-title" id="satResultTitle"></div>
-                  <div class="sat-result-body" id="satResultBody"></div>
-                </div>
-                <div class="sat-inline-split">
-                  <div class="sat-inline-pane">
-                    <div class="sat-inline-pane-head">
-                      <strong>Historial de descargas</strong>
-                      <button class="btn" onclick="loadSatJobs()">↻ Actualizar</button>
+                    <div class="sat-filter-field">
+                      <label for="satRepoPaymentMethod">Método Pago:</label>
+                      <select id="satRepoPaymentMethod"><option value="">Todos</option></select>
                     </div>
-                    <div class="table-wrap">
-                      <table class="sat-jobs-table">
-                        <thead>
-                          <tr>
-                            <th>Fecha</th>
-                            <th>Tipo</th>
-                            <th>Período</th>
-                            <th>Estatus</th>
-                            <th>XMLs</th>
-                          </tr>
-                        </thead>
-                        <tbody id="satJobsBody"><tr><td colspan="5" style="color:#9aadbe;font-style:italic;padding:12px">Sin historial aún.</td></tr></tbody>
-                      </table>
+                    <div class="sat-filter-field">
+                      <label for="satRepoPaymentForm">Forma Pago:</label>
+                      <select id="satRepoPaymentForm"><option value="">Todas</option></select>
                     </div>
+                    <div class="sat-filter-field">
+                      <label for="satRepoCurrency">Moneda:</label>
+                      <select id="satRepoCurrency"><option value="">Todas</option></select>
+                    </div>
+                    <div class="sat-filter-field">
+                      <label>Rango de fechas:</label>
+                      <div class="sat-filter-range">
+                        <input id="satRepoDateFrom" type="date" />
+                        <input id="satRepoDateTo" type="date" />
+                      </div>
+                    </div>
+                    <button class="btn primary sat-filter-btn" type="button" id="satRepoApplyBtn">Filtrar</button>
                   </div>
-                  <div class="sat-inline-pane">
-                    <div class="sat-inline-pane-head">
-                      <strong>Repositorio SAT</strong>
-                      <button class="btn" onclick="loadSatRepository()">↻ Actualizar</button>
-                    </div>
-                    <div class="sat-repo-wrap">
-                      <table class="sat-repo-table">
-                        <thead>
-                          <tr>
-                            <th>Fecha SAT</th>
-                            <th>Factura</th>
-                            <th>Proveedor</th>
-                            <th>Importe</th>
-                            <th>Período</th>
-                          </tr>
-                        </thead>
-                        <tbody id="satRepoBody"><tr><td colspan="5" style="color:#9aadbe;font-style:italic;padding:12px">Sin facturas SAT en repositorio.</td></tr></tbody>
-                      </table>
-                    </div>
+                  <div class="sat-repo-toolbar">
+                    <strong>Visualización completa</strong>
+                    <div class="sat-repo-meta">Scroll vertical y horizontal habilitado para consulta intensiva.</div>
+                  </div>
+                  <div class="sat-repo-frame">
+                    <table class="sat-repo-table">
+                      <thead>
+                        <tr>
+                          <th class="sat-sortable" data-sort-key="supplier_name">Emisor<span class="sort-indicator" id="satSort-supplier_name">↕</span></th>
+                          <th>RFC</th>
+                          <th class="sat-sortable" data-sort-key="sat_date">Fecha<span class="sort-indicator" id="satSort-sat_date">↕</span></th>
+                          <th>Método Pago</th>
+                          <th class="sat-sortable" data-sort-key="total">Importe Total<span class="sort-indicator" id="satSort-total">↕</span></th>
+                          <th>Moneda</th>
+                          <th>Acciones</th>
+                        </tr>
+                      </thead>
+                      <tbody id="satRepoBody"><tr><td colspan="7" style="color:#9aadbe;font-style:italic;padding:12px">Sin facturas SAT en repositorio.</td></tr></tbody>
+                    </table>
                   </div>
                 </div>
               </section>
-              <div class="tab-filters">
+              <div class="tab-filters sat-hidden-pane">
                 <input id="invoiceProviderFilter" class="input" placeholder="Filtrar proveedor (Facturas)">
                 <input id="invoiceMinAmountFilter" class="input" type="number" min="0" step="0.01" placeholder="Importe mínimo">
                 <input id="invoiceMaxAmountFilter" class="input" type="number" min="0" step="0.01" placeholder="Importe máximo">
@@ -601,7 +660,7 @@
                   <option value="amount_asc">Importe (menor-mayor)</option>
                 </select>
               </div>
-              <div class="table-wrap">
+              <div class="table-wrap sat-hidden-pane">
                 <table>
                   <thead>
                     <tr>
@@ -620,13 +679,14 @@
               </div>
             </article>
             <aside class="side-stack">
-              <article class="doc-tag" id="fichaFac">
+              <article class="doc-tag hidden" id="fichaFac">
                 <h3 id="docTitleFac">Ficha rápida Factura</h3>
                 <div class="doc-grid" id="docSummaryFac"><div class="mini">Selecciona una factura para visualizar detalles.</div></div>
                 <div class="actions">
-                  <button class="btn" onclick="openPreview(false)">Visualizar</button>
+                  <button class="btn" onclick="openPreview(false)">Ver</button>
                   <button class="btn" onclick="openPreview(true)">Imprimir</button>
-                  <button class="btn full" onclick="downloadPdf()">Descargar PDF</button>
+                  <button class="btn" onclick="downloadXml()">XML</button>
+                  <button class="btn full" onclick="downloadPdf()">PDF</button>
                 </div>
               </article>
             </aside>
@@ -677,6 +737,33 @@
         <button class="sat-modal-close" type="button" onclick="closeSatProgressModal()">×</button>
       </div>
       <div class="sat-modal-body">
+        <div class="sat-modal-form">
+          <div class="sat-field">
+            <label for="satRangeMode">Modo de descarga</label>
+            <select id="satRangeMode">
+              <option value="month">Mes completo</option>
+              <option value="range">Rango de fechas</option>
+            </select>
+          </div>
+          <div class="sat-field" id="satMonthWrap">
+            <label for="satMonth">Mes</label>
+            <input type="month" id="satMonth">
+          </div>
+          <div class="sat-field" id="satRangeWrap">
+            <label for="satDateFrom">Rango</label>
+            <div class="sat-field-row">
+              <input type="date" id="satDateFrom">
+              <input type="date" id="satDateTo">
+            </div>
+          </div>
+          <div class="sat-field">
+            <label for="satRequestType">Tipo de facturas</label>
+            <select id="satRequestType">
+              <option value="received">Recibidas (proveedores)</option>
+              <option value="issued">Emitidas</option>
+            </select>
+          </div>
+        </div>
         <div class="sat-bind-card">
           <div class="sat-logo-mark">
             <div>
@@ -693,6 +780,14 @@
             <div class="sat-striped-track"><div class="sat-striped-fill" id="satModalProgressFill"></div></div>
           </div>
         </div>
+        <div class="sat-progress-wrap" id="satProgressWrap">
+          <div class="sat-progress-label" id="satProgressLabel">Preparando solicitud SAT...</div>
+          <div class="sat-progress-bar"><div class="sat-progress-fill" id="satProgressFill"></div></div>
+        </div>
+        <div class="sat-result" id="satResult">
+          <div class="sat-result-title" id="satResultTitle"></div>
+          <div class="sat-result-body" id="satResultBody"></div>
+        </div>
         <div class="sat-modal-summary">
           <div class="sat-modal-small" id="satModalMessage">La descarga se ejecutará en segundo plano y el repositorio se actualizará por UUID.</div>
           <div class="sat-result" id="satModalResult">
@@ -703,7 +798,54 @@
       </div>
       <div class="sat-modal-footer">
         <button class="sat-btn secondary" type="button" onclick="closeSatProgressModal()">Cerrar</button>
-        <button class="sat-btn primary" id="satModalRefreshBtn" type="button" onclick="loadSatJobs()">Actualizar</button>
+        <button class="sat-btn primary" id="satRunBtn" type="button" onclick="runSatDownload()">Ejecutar descarga</button>
+        <button class="sat-btn primary" id="satModalRefreshBtn" type="button" onclick="resumeOrRefreshSatJob()">Actualizar</button>
+      </div>
+    </section>
+  </div>
+  <div class="sat-modal-overlay sat-history-modal" id="satHistoryModal" aria-hidden="true">
+    <section class="sat-modal" role="dialog" aria-modal="true" aria-labelledby="satHistoryTitle">
+      <div class="sat-modal-header">
+        <div class="sat-modal-icon">SAT</div>
+        <div class="sat-modal-title">
+          <strong id="satHistoryTitle">Historial de cargas SAT</strong>
+          <span>Consulta de solicitudes procesadas</span>
+        </div>
+        <button class="sat-modal-close" type="button" onclick="closeSatHistoryWidget()">×</button>
+      </div>
+      <div class="sat-modal-body">
+        <div class="sat-history-wrap">
+          <table class="sat-jobs-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Período</th>
+                <th>Estatus</th>
+                <th>XMLs</th>
+              </tr>
+            </thead>
+            <tbody id="satJobsBody"><tr><td colspan="5" style="color:#9aadbe;font-style:italic;padding:12px">Sin historial aún.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="sat-modal-footer">
+        <button class="sat-btn secondary" type="button" onclick="closeSatHistoryWidget()">Cerrar</button>
+        <button class="sat-btn primary" type="button" onclick="loadSatJobs()">Actualizar</button>
+      </div>
+    </section>
+  </div>
+  <div class="preview-modal-overlay" id="invoicePreviewModal" aria-hidden="true">
+    <section class="preview-modal" role="dialog" aria-modal="true" aria-labelledby="invoicePreviewTitle">
+      <div class="preview-modal-head">
+        <strong id="invoicePreviewTitle">Vista previa</strong>
+        <button class="preview-modal-close" type="button" onclick="closeInvoicePreviewModal()">×</button>
+      </div>
+      <div class="preview-modal-body" id="invoicePreviewBody"></div>
+      <div class="preview-modal-footer">
+        <button class="btn" type="button" onclick="downloadXml()">Descargar XML</button>
+        <button class="btn" type="button" onclick="downloadPdf()">Descargar PDF</button>
+        <button class="btn" type="button" onclick="closeInvoicePreviewModal()">Cerrar</button>
       </div>
     </section>
   </div>
@@ -728,6 +870,8 @@
       metricFilter: "all",
       expandedPoIds: new Set(),
       currentSheetAction: "audit",
+      satRepoSort: { key: "sat_date", direction: "desc" },
+      satRepoFilters: { search: "", paymentMethod: "", paymentForm: "", currency: "", dateFrom: "", dateTo: "" },
       moduleFilters: {
         po: { provider: "", minAmount: "", maxAmount: "", sortBy: "date_desc" },
         receipt: { provider: "", minAmount: "", maxAmount: "", sortBy: "date_desc" },
@@ -765,6 +909,9 @@
     }
     function money(value, currency) {
       return new Intl.NumberFormat("es-MX", { style: "currency", currency: currency || "MXN", minimumFractionDigits: 2 }).format(value || 0);
+    }
+    function cfdiMoney(value, currency = "MXN") {
+      return new Intl.NumberFormat(currency === "USD" ? "en-US" : "es-MX", { style: "currency", currency: currency || "MXN", minimumFractionDigits: 2 }).format(value || 0);
     }
     function statusLabel(status) {
       return ({
@@ -851,7 +998,171 @@
       if (to && normalized > to) return false;
       return true;
     }
+    function invoicePreviewContent(doc) {
+      const itemRows = (doc.items || []).map((item) => `
+        <tr>
+          <td>${esc(item.index || "")}</td>
+          <td>${esc(item.item_code || "-")}</td>
+          <td>
+            <div>${esc(item.description || "-")}</div>
+            ${(item.taxes || []).map((tax) => `<div class="tax-line">↳ ${esc(tax.tax || "-")} ${esc(tax.rate || "-")}: ${esc(cfdiMoney(tax.amount || 0, doc.currency || "MXN"))}</div>`).join("")}
+          </td>
+          <td style="text-align:right">${esc(Number(item.qty || 0).toFixed(0))}</td>
+          <td>${esc(item.unit_code || item.unit || "-")}</td>
+          <td style="text-align:right">${esc(cfdiMoney(item.unit_price || 0, doc.currency || "MXN"))}</td>
+          <td style="text-align:right">$0.00</td>
+          <td style="text-align:right">${esc(cfdiMoney(item.amount || 0, doc.currency || "MXN"))}</td>
+        </tr>
+      `).join("");
+      const taxRows = (doc.tax_breakdown || []).map((tax) => `
+        <tr>
+          <td>${esc(tax.type || "-")}</td>
+          <td>${esc(tax.tax || "-")}</td>
+          <td>${esc(tax.factor_type || "-")}</td>
+          <td>${esc(tax.rate || "-")}</td>
+          <td style="text-align:right">${esc(cfdiMoney(tax.base || 0, doc.currency || "MXN"))}</td>
+          <td style="text-align:right">${esc(cfdiMoney(tax.amount || 0, doc.currency || "MXN"))}</td>
+        </tr>
+      `).join("");
+      return `
+        <div class="invoice-preview-page">
+          <div class="invoice-preview-header">
+            <div>
+              <h1>${esc(doc.supplier_name || "Factura")}</h1>
+              <div class="rfc">RFC: ${esc(doc.supplier_rfc || "-")}</div>
+              <div class="regimen">Régimen Fiscal: ${esc(doc.issuer_regimen || "-")}</div>
+            </div>
+            <div>
+              <div class="invoice-preview-badge">${esc((doc.invoice_type || "Factura").toUpperCase())} — ${esc(doc.number || "-")}</div>
+              <div class="invoice-preview-meta">
+                <div>Fecha: ${esc((doc.date || "").replace("T", " ").slice(0, 19) || "-")}</div>
+                <div>Lugar de Expedición: ${esc(doc.place_of_issue || "-")}</div>
+              </div>
+            </div>
+          </div>
+          <div class="invoice-preview-strip">
+            <div>
+              <strong>FOLIO FISCAL (UUID)</strong>
+              <div class="value">${esc((doc.uuid || "-").toLowerCase())}</div>
+            </div>
+            <div>
+              <strong>NO. CERTIFICADO SAT</strong>
+              <div class="value">${esc(doc.no_certificado_sat || "-")}</div>
+            </div>
+          </div>
+          <div class="invoice-preview-mini-grid">
+            <div class="invoice-preview-mini-box"><strong>FORMA DE PAGO</strong><span>${esc(doc.payment_form || "-")}</span></div>
+            <div class="invoice-preview-mini-box"><strong>MÉTODO DE PAGO</strong><span>${esc(doc.payment_method || "-")}</span></div>
+              <div class="invoice-preview-mini-box"><strong>MONEDA</strong><span>${esc(doc.currency || "MXN")} — ${esc(doc.currency_label || doc.currency || "MXN")}</span></div>
+            <div class="invoice-preview-mini-box"><strong>NO. CERTIFICADO EMISOR</strong><span>${esc(doc.no_certificado || "-")}</span></div>
+          </div>
+          <div class="invoice-preview-party-grid">
+            <div class="invoice-preview-party">
+              <strong>EMISOR</strong>
+              <div><b>RFC</b> ${esc(doc.supplier_rfc || "-")}</div>
+              <div><b>RAZÓN SOCIAL</b> ${esc(doc.supplier_name || "-")}</div>
+              <div><b>RÉGIMEN FISCAL</b> ${esc(doc.issuer_regimen || "-")}</div>
+            </div>
+            <div class="invoice-preview-party">
+              <strong>RECEPTOR</strong>
+              <div><b>RFC</b> ${esc(doc.receiver_rfc || "-")}</div>
+              <div><b>RAZÓN SOCIAL</b> ${esc(doc.receiver_name || "-")}</div>
+              <div><b>DOMICILIO FISCAL</b> ${esc(doc.receiver_zip || "-")}</div>
+              <div><b>RÉGIMEN FISCAL</b> ${esc(doc.receiver_regimen || "-")}</div>
+              <div><b>USO CFDI</b> ${esc(doc.cfdi_use || "-")}</div>
+            </div>
+          </div>
+          <div class="invoice-preview-table-wrap">
+            <div class="invoice-preview-table-title">CONCEPTOS</div>
+            <table class="invoice-preview-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>CLAVE</th>
+                  <th>DESCRIPCIÓN</th>
+                  <th>CANT.</th>
+                  <th>UNIDAD</th>
+                  <th>P. UNITARIO</th>
+                  <th>DESCUENTO</th>
+                  <th>IMPORTE</th>
+                </tr>
+              </thead>
+              <tbody>${itemRows}</tbody>
+            </table>
+          </div>
+          <div class="invoice-preview-tax-wrap">
+            <div class="invoice-preview-table-title">DESGLOSE DE IMPUESTOS</div>
+            <table class="invoice-preview-table">
+              <thead>
+                <tr>
+                  <th>TIPO</th>
+                  <th>IMPUESTO</th>
+                  <th>TIPO FACTOR</th>
+                  <th>TASA</th>
+                  <th>BASE</th>
+                  <th>IMPORTE</th>
+                </tr>
+              </thead>
+              <tbody>${taxRows}</tbody>
+            </table>
+          </div>
+          <div class="invoice-preview-totals">
+            <div class="invoice-preview-total-words">Total con letra: ${esc(doc.total_words || "-")}</div>
+            <div class="invoice-preview-total-box">
+              <div class="invoice-preview-total-box-row"><span>Subtotal</span><span>${esc(cfdiMoney(doc.subtotal || 0, doc.currency || "MXN"))}</span></div>
+              <div class="invoice-preview-total-box-row"><span>${esc(getInvoiceTaxLabel(doc))}</span><span>${esc(cfdiMoney(doc.iva_total || 0, doc.currency || "MXN"))}</span></div>
+              <div class="invoice-preview-total-box-row total"><span>TOTAL</span><span>${esc(cfdiMoney(doc.total || 0, doc.currency || "MXN"))}</span></div>
+            </div>
+          </div>
+          <div class="invoice-preview-tax-wrap">
+            <div class="invoice-preview-table-title">SELLOS DIGITALES Y VERIFICACIÓN</div>
+            <table class="invoice-preview-table">
+              <tbody>
+                <tr><td><strong>Sello digital del emisor</strong><div class="tax-line">${esc(doc.sello_emisor || "-")}</div></td></tr>
+                <tr><td><strong>Sello digital del SAT</strong><div class="tax-line">${esc(doc.sello_sat || "-")}</div></td></tr>
+                <tr><td><strong>Cadena original del complemento de certificación del SAT</strong><div class="tax-line">${esc(doc.cadena_tfd || "-")}</div></td></tr>
+                <tr><td><strong>Fecha de timbrado</strong> ${esc((doc.timbrado_date || "-").replace("T", " "))} <strong style="margin-left:20px">RFC Proveedor de Certificación</strong> ${esc(doc.certifier_rfc || "-")}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
     function documentPreviewHtml(doc) {
+      if (doc.kind === "invoice") {
+        return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(doc.number || doc.id || "Factura")}</title><style>
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#1d2738}
+.invoice-preview-page{background:#fff;padding:0 0 26px}
+.invoice-preview-header{padding:20px 28px 16px;border-bottom:4px solid #1e2637;display:grid;grid-template-columns:1fr auto;gap:16px}
+.invoice-preview-header h1{margin:0;color:#18253a;font-size:24px;line-height:1.02;text-transform:uppercase}
+.invoice-preview-header .rfc{margin-top:6px;color:#3a76e8;font-weight:800;font-size:12px}
+.invoice-preview-header .regimen{margin-top:4px;color:#697e99;font-size:12px}
+.invoice-preview-badge{align-self:start;background:#1d2738;color:#fff;padding:8px 14px;border-radius:4px;font-weight:800;font-size:13px}
+.invoice-preview-meta{margin-top:10px;color:#697e99;font-size:12px;text-align:right}
+.invoice-preview-strip{margin:12px 28px 0;border:1px solid #9fc1f3;background:#eaf2ff;border-radius:5px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:12px}
+.invoice-preview-strip strong{display:block;color:#3a76e8;font-size:11px;letter-spacing:.08em}
+.invoice-preview-strip .value{margin-top:4px;color:#253753;font-weight:800;font-family:Menlo,Monaco,monospace;font-size:12px}
+.invoice-preview-mini-grid{margin:10px 28px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.invoice-preview-mini-box,.invoice-preview-party{border:1px solid #dce6f5;border-radius:7px;background:#fff;padding:10px 12px}
+.invoice-preview-mini-box strong,.invoice-preview-party strong,.invoice-preview-table-title{display:block;color:#7a8da7;font-size:10px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.invoice-preview-mini-box span,.invoice-preview-party div{color:#1d2738;font-size:12px;font-weight:700}
+.invoice-preview-party-grid{margin:10px 28px 0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.invoice-preview-table-wrap,.invoice-preview-tax-wrap{margin:12px 28px 0}
+.invoice-preview-table-title{color:#1d2738;font-size:12px;margin-bottom:8px}
+.invoice-preview-table{width:100%;border-collapse:collapse;font-size:12px}
+.invoice-preview-table thead th{background:#1d2738;color:#fff;padding:8px 10px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;text-align:left}
+.invoice-preview-table td{padding:8px 10px;border-bottom:1px solid #e7eef8;vertical-align:top;color:#22334f}
+.tax-line{color:#7a8da7;font-size:11px;margin-top:4px}
+.invoice-preview-totals{margin:14px 28px 0;display:grid;grid-template-columns:1fr 260px;gap:16px;align-items:start}
+.invoice-preview-total-words{color:#556d8e;font-size:12px}
+.invoice-preview-total-box{background:#f4f7fb;border-radius:10px;padding:14px 16px}
+.invoice-preview-total-box-row{display:flex;justify-content:space-between;gap:12px;margin-bottom:6px;color:#22334f;font-size:12px}
+.invoice-preview-total-box-row.total{font-weight:800;font-size:15px;margin-top:10px}
+@page{size:letter;margin:12mm}
+@media print{body{background:#fff}.invoice-preview-page{padding-bottom:0}}
+        </style></head><body>${invoicePreviewContent(doc)}</body></html>`;
+      }
       const rows = (doc.items || []).map((it) => `<tr><td>${esc(it.item_code || "")}</td><td style="text-align:center">${Number(it.qty || 0).toFixed(2)}</td><td style="text-align:center">${doc.kind === 'receipt' ? 'PZA' : 'Pieza'}</td><td style="text-align:center">${esc(it.description || "")}</td><td style="text-align:center">${Number(it.unit_price || 0).toFixed(2)}</td><td style="text-align:center">$0.00</td><td style="text-align:right">${Number(it.amount || 0).toFixed(2)}</td></tr>`).join("");
       const docLabel = doc.kind === "po" ? "Orden de compra" : doc.kind === "receipt" ? "Recepción de Mercancia" : "Factura";
       let total_val = Number(doc.total || 0);
@@ -919,8 +1230,55 @@ th{background:#0096C7;color:#fff; text-align:center}
 <div class="notas">
   <div class="notas-title">Notas</div>
   <div style="font-size:10px">${doc.kind === 'receipt' ? 'RECIBIDO POR ALMACEN' : 'RL AUTORIZADO'}</div>
-</div>
+      </div>
 </body></html>`;
+    }
+
+    function renderInvoiceSummaryCard(doc) {
+      return `
+        <div class="invoice-card">
+          <div class="invoice-card-head">
+            <strong>${esc(doc.supplier_name || "Factura")}</strong>
+            <span>RFC: ${esc(doc.supplier_rfc || "-")}</span>
+          </div>
+          <div class="invoice-card-amount">
+            <strong>${esc(cfdiMoney(doc.total || 0, doc.currency || "MXN"))}</strong>
+            <span>Importe Total (${esc(doc.currency || "MXN")})</span>
+          </div>
+          <div class="invoice-card-type">
+            <strong>${esc(doc.invoice_type || "Factura")}</strong>
+            <span>Tipo de Comprobante</span>
+          </div>
+          <div class="invoice-card-section">
+            <h4>Datos del comprobante</h4>
+            <div class="invoice-card-facts">
+              <div class="invoice-card-row"><label>Serie/Folio</label><value>${esc(doc.number || "-")}</value></div>
+              <div class="invoice-card-row"><label>Fecha</label><value>${esc((doc.date || "").replace("T", " ").slice(0, 19) || "-")}</value></div>
+              <div class="invoice-card-row"><label>Método Pago</label><value>${esc(doc.payment_method || "-")}</value></div>
+              <div class="invoice-card-row"><label>Forma Pago</label><value>${esc(doc.payment_form || "-")}</value></div>
+              <div class="invoice-card-row"><label>Moneda</label><value>${esc(doc.currency || "MXN")}</value></div>
+              <div class="invoice-card-row"><label>UUID</label><value>${esc(doc.uuid || "-")}</value></div>
+            </div>
+          </div>
+          <div class="invoice-card-section">
+            <h4>Receptor</h4>
+            <div class="invoice-card-facts">
+              <div class="invoice-card-row"><label>Nombre</label><value>${esc(doc.receiver_name || "-")}</value></div>
+              <div class="invoice-card-row"><label>RFC</label><value>${esc(doc.receiver_rfc || "-")}</value></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleInvoiceSidebar(show) {
+      const card = document.getElementById("fichaFac");
+      if (!card) return;
+      card.classList.toggle("hidden", !show);
+    }
+
+    function getInvoiceTaxLabel(doc) {
+      return `IVA (${doc?.tax_rate || "0.00%"})`;
     }
 
     function setSheetOpen(open) {
@@ -970,6 +1328,14 @@ th{background:#0096C7;color:#fff; text-align:center}
       setSheetOpen(true);
     }
     function renderDocumentSheet(doc, mode) {
+      if (doc.kind === "invoice") {
+        document.getElementById("docTitleFac").textContent = "Ficha rápida Factura";
+        document.getElementById("docSummaryFac").innerHTML = renderInvoiceSummaryCard(doc);
+        updateSheetButtons(mode, true);
+        toggleInvoiceSidebar(true);
+        setSheetOpen(false);
+        return;
+      }
       const kindLabel = doc.kind === "po" ? "Orden de compra" : doc.kind === "receipt" ? "Recepción" : "Factura";
       const bandClass = mode === "po" ? "po" : mode === "receipt" ? "receipt" : "invoice";
       document.getElementById("sheetModeLabel").textContent = kindLabel;
@@ -995,11 +1361,28 @@ th{background:#0096C7;color:#fff; text-align:center}
       setSheetOpen(true);
     }
 
+    function openInvoicePreviewModal(doc) {
+      document.getElementById("invoicePreviewTitle").textContent = `Vista Previa — ${doc.supplier_name || doc.number || "Factura"}`;
+      document.getElementById("invoicePreviewBody").innerHTML = invoicePreviewContent(doc);
+      const modal = document.getElementById("invoicePreviewModal");
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeInvoicePreviewModal() {
+      const modal = document.getElementById("invoicePreviewModal");
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+    }
+    window.closeInvoicePreviewModal = closeInvoicePreviewModal;
+
     function switchTab(tabId) {
+      shell.classList.toggle("sat-focus", tabId === "facturas");
       document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-' + tabId).classList.add('active');
       document.querySelectorAll('.view').forEach(v => v.style.display = 'none');
       document.getElementById('view-' + tabId).style.display = 'block';
+      if (tabId === "facturas") toggleInvoiceSidebar(!!(state.selectedDoc?.kind === "invoice"));
       if (tabId === "facturas") {
         ensureSatCenterLoaded().catch(() => {
           // SAT no debe bloquear la navegación principal del módulo.
@@ -1242,7 +1625,7 @@ th{background:#0096C7;color:#fff; text-align:center}
           const satDate = satMeta ? ((satMeta.updated_at || satMeta.sat_downloaded_at || "").split(" ")[0] || "-") : "-";
           const satPeriod = satMeta ? `${satMeta.date_from || "-"} a ${satMeta.date_to || "-"}` : "Sin descarga SAT";
           return `
-          <tr style="cursor:pointer" onclick="selectDocModule('invoice', '${esc(i.uuid)}')">
+          <tr style="cursor:pointer" data-module-kind="invoice" data-module-id="${esc(i.uuid)}">
             <td><strong>${esc(i.folio || i.uuid || "-")}</strong></td>
             <td>${esc(i.supplier_name || "-")}</td>
             <td>${esc(money(i.total, i.currency))}</td>
@@ -1268,6 +1651,11 @@ th{background:#0096C7;color:#fff; text-align:center}
       
       const titleId = kind === 'po' ? 'docTitleOC' : kind === 'receipt' ? 'docTitleRec' : 'docTitleFac';
       const summaryId = kind === 'po' ? 'docSummaryOC' : kind === 'receipt' ? 'docSummaryRec' : 'docSummaryFac';
+
+      if (kind === "invoice") {
+        renderDocumentSheet(d, "invoice");
+        return;
+      }
       
       document.getElementById(titleId).textContent = `${kind === "po" ? "OC" : kind === "receipt" ? "Recepción" : "Factura"} ${d.number || d.id}`;
       document.getElementById(summaryId).innerHTML = `
@@ -1486,20 +1874,52 @@ th{background:#0096C7;color:#fff; text-align:center}
       if (input) input.addEventListener("change", async () => { await handler(normalizeFileList(input.files)); input.value = ""; });
     }
 
-    function openPreview(printNow = false) {
-      if (!state.selectedDoc?.data) { toast("Selecciona un documento primero.", "err"); return; }
+    function openPreview(printNow = false, overrideDoc = null) {
+      const activeDoc = overrideDoc || state.selectedDoc?.data || null;
+      if (!activeDoc) { toast("Selecciona un documento primero.", "err"); return; }
+      if (activeDoc.kind === "invoice" && printNow) {
+        openInvoicePrintDialog(activeDoc);
+        return;
+      }
+      if (activeDoc.kind === "invoice" && !printNow) {
+        openInvoicePreviewModal(activeDoc);
+        return;
+      }
       const win = window.open("", "_blank");
       if (!win) { toast("No se pudo abrir la vista previa.", "err"); return; }
       win.document.open();
-      win.document.write(documentPreviewHtml(state.selectedDoc.data));
+      win.document.write(documentPreviewHtml(activeDoc));
       win.document.close();
       if (printNow) win.onload = () => win.print();
     }
 
-    function downloadPdf() {
-      if (!state.selectedDoc) { toast("Selecciona un documento primero.", "err"); return; }
-      const { kind, id } = state.selectedDoc;
-      const apiKey = localStorage.getItem("cxp_api_key") || "";
+    function openInvoicePrintDialog(doc) {
+      const popup = window.open("", "_blank", "popup=yes,width=980,height=760");
+      if (!popup) { toast("No se pudo abrir la ventana de impresión.", "err"); return; }
+      const url = `/api/documents/invoice/${encodeURIComponent(doc.id || state.selectedDoc?.id || "")}/pdf`;
+      fetch(url, { headers: authHeaders({}) })
+        .then((res) => {
+          if (!res.ok) throw new Error("No se pudo preparar el PDF para impresión");
+          return res.blob();
+        })
+        .then((blob) => {
+          const objectUrl = URL.createObjectURL(blob);
+          popup.location.href = objectUrl;
+          setTimeout(() => {
+            try { popup.focus(); popup.print(); } catch (_) {}
+          }, 1200);
+          setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+        })
+        .catch((err) => {
+          try { popup.close(); } catch (_) {}
+          toast(err.message, "err");
+        });
+    }
+
+    function downloadPdf(override = null) {
+      const selected = override || state.selectedDoc;
+      if (!selected) { toast("Selecciona un documento primero.", "err"); return; }
+      const { kind, id } = selected;
       const url = `/api/documents/${kind}/${encodeURIComponent(id)}/pdf`;
       fetch(url, { headers: authHeaders({}) })
         .then((res) => {
@@ -1515,7 +1935,27 @@ th{background:#0096C7;color:#fff; text-align:center}
           a.click();
           a.remove();
           setTimeout(() => URL.revokeObjectURL(objectUrl), 2000);
-          if (apiKey) void apiKey;
+        })
+        .catch((err) => toast(err.message, "err"));
+    }
+
+    function downloadXml() {
+      if (!state.selectedDoc || state.selectedDoc.kind !== "invoice") { toast("Selecciona una factura primero.", "err"); return; }
+      const { id } = state.selectedDoc;
+      fetch(`/api/documents/invoice/${encodeURIComponent(id)}/xml`, { headers: authHeaders({}) })
+        .then((res) => {
+          if (!res.ok) throw new Error("No se pudo descargar XML");
+          return res.blob();
+        })
+        .then((blob) => {
+          const objectUrl = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = objectUrl;
+          a.download = `invoice-${id}.xml`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(objectUrl), 2000);
         })
         .catch((err) => toast(err.message, "err"));
     }
@@ -1643,16 +2083,24 @@ th{background:#0096C7;color:#fff; text-align:center}
       await Promise.all([checkSatConfig(), loadSatJobs(), loadSatRepository()]);
     }
 
-    function openSatModal() {
+    function openSatDownloadWidget() {
       switchTab("facturas");
       ensureSatCenterLoaded().catch((err) => toast(`No se pudo cargar SAT: ${err.message}`, "err"));
-      const satCenter = document.getElementById("satCenter");
-      if (satCenter) satCenter.scrollIntoView({ behavior: "smooth", block: "start" });
+      openSatProgressModal();
     }
-    
-    function closeSatModal() {
-      resetSatCenterUi();
+    function openSatHistoryWidget() {
+      switchTab("facturas");
+      ensureSatCenterLoaded().catch((err) => toast(`No se pudo cargar SAT: ${err.message}`, "err"));
+      const modal = document.getElementById("satHistoryModal");
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
     }
+    function closeSatHistoryWidget() {
+      const modal = document.getElementById("satHistoryModal");
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+    }
+    function openSatModal() { openSatDownloadWidget(); }
     
     async function checkSatConfig() {
       const pill = document.getElementById("satConfigPill");
@@ -1705,6 +2153,28 @@ th{background:#0096C7;color:#fff; text-align:center}
         </tr>`;
       }).join("");
     }
+
+    function updateSatRepoSortIndicators() {
+      ["sat_date", "supplier_name", "total"].forEach((key) => {
+        const el = document.getElementById(`satSort-${key}`);
+        if (!el) return;
+        const active = state.satRepoSort.key === key;
+        const th = el.closest("th");
+        if (th) th.classList.toggle("active", active);
+        el.textContent = !active ? "↕" : (state.satRepoSort.direction === "asc" ? "↑" : "↓");
+      });
+    }
+
+    function setSatRepoSort(key) {
+      if (state.satRepoSort.key === key) {
+        state.satRepoSort.direction = state.satRepoSort.direction === "asc" ? "desc" : "asc";
+      } else {
+        state.satRepoSort.key = key;
+        state.satRepoSort.direction = key === "supplier_name" ? "asc" : "desc";
+      }
+      renderSatRepositoryTable(state.sat_repository || []);
+    }
+    window.setSatRepoSort = setSatRepoSort;
 
     async function loadSatJobs() {
       const tbody = document.getElementById("satJobsBody");
@@ -1779,6 +2249,7 @@ th{background:#0096C7;color:#fff; text-align:center}
     }
 
     function updateSatProgressModal(job = {}) {
+      state.satModalJob = job;
       const status = job.status || "PROCESSING";
       const percent = satProgressPercent(status);
       const modalFill = document.getElementById("satModalProgressFill");
@@ -1794,6 +2265,106 @@ th{background:#0096C7;color:#fff; text-align:center}
       document.getElementById("satModalSubtitle").textContent = job.request_id ? `Solicitud ${job.request_id}` : "Solicitud en proceso";
       setSatProgressLabel(job.progress_message || "Procesando descarga SAT.");
     }
+
+    async function startSatDownload(dateFrom, dateTo, requestType = "received") {
+      const typeLabel = requestType === "received" ? "Recibidas (proveedores)" : "Emitidas";
+      const btn = document.getElementById("satRunBtn");
+      const resWrap = document.getElementById("satResult");
+      const resTitle = document.getElementById("satResultTitle");
+      const resBody = document.getElementById("satResultBody");
+
+      resetSatJobUi();
+      setSatProgressLabel("Enviando solicitud al SAT...");
+      updateSatProgressModal({
+        status: "PROCESSING",
+        request_type: requestType,
+        date_from: dateFrom,
+        date_to: dateTo,
+        progress_message: `Preparando descarga ${typeLabel}.`,
+        created_at: new Date().toLocaleString(),
+      });
+      resWrap.classList.remove("active", "ok", "err", "nodata");
+
+      try {
+        const res = await fetch("/api/sat/download", {
+          method: "POST",
+          headers: { ...authHeaders({}), "Content-Type": "application/json" },
+          body: JSON.stringify({ date_from: dateFrom, date_to: dateTo, request_type: requestType })
+        });
+
+        const data = await res.json().catch(() => ({ error: "Error desconocido del servidor" }));
+        if (res.status === 202 && data.job_id) {
+          resWrap.classList.add("active");
+          resTitle.textContent = "Trabajo en cola";
+          resBody.textContent = data.message || "La descarga SAT ya fue enviada. Vamos a seguir el progreso en segundo plano.";
+          setSatProgressLabel("SAT recibió la solicitud. Procesando en segundo plano...");
+          pollSatJob(data.job_id).catch((err) => {
+            finishSatJobUi();
+            resWrap.classList.add("active", "err");
+            resTitle.textContent = "Error en el trabajo SAT";
+            resBody.textContent = err.message || "No se pudo seguir el estado del trabajo SAT.";
+          });
+          return;
+        }
+
+        if (res.status === 409 && data.busy) {
+          finishSatJobUi();
+          resWrap.classList.add("active", "err");
+          resTitle.textContent = "Trabajo SAT en curso";
+          resBody.textContent = data.error || "Ya hay una descarga SAT corriendo. Espera a que termine para iniciar otra.";
+          loadSatJobs();
+          return;
+        }
+
+        finishSatJobUi();
+        resWrap.classList.add("active");
+        if (res.ok) {
+          if (data.status === "NO_DATA") {
+            resWrap.classList.add("nodata");
+            resTitle.textContent = "No hay facturas";
+            resBody.textContent = "El SAT respondió que no existen facturas para el rango y tipo solicitados.";
+          } else {
+            resWrap.classList.add("ok");
+            resTitle.textContent = "¡Descarga Exitosa!";
+            resBody.textContent = data.message || `Se descargaron ${data.xmls_imported || 0} facturas.`;
+          }
+        } else {
+          resWrap.classList.add("err");
+          resTitle.textContent = "Error en la descarga";
+          resBody.textContent = data.error || "Falla al conectar con el SAT.";
+        }
+      } catch (err) {
+        finishSatJobUi();
+        resWrap.classList.add("active", "err");
+        resTitle.textContent = "Error de conexión";
+        resBody.textContent = err.message;
+      }
+
+      loadSatJobs();
+      loadSatRepository();
+    }
+
+    async function resumeOrRefreshSatJob() {
+      const job = state.satModalJob || (state.sat_jobs || [])[0] || null;
+      if (!job) {
+        await loadSatJobs();
+        return;
+      }
+      if (["PROCESSING", "CONNECTING", "REQUESTED", "VERIFYING", "DOWNLOADING", "IMPORTING"].includes(job.status)) {
+        if (job.id && !state.satActiveJobId) {
+          pollSatJob(job.id).catch(() => {});
+        } else {
+          await loadSatJobs();
+        }
+        return;
+      }
+      if (!job.date_from || !job.date_to) {
+        await loadSatJobs();
+        return;
+      }
+      await startSatDownload(job.date_from, job.date_to, job.request_type || "received");
+    }
+    window.resumeOrRefreshSatJob = resumeOrRefreshSatJob;
 
     function showSatModalResult(job) {
       const resWrap = document.getElementById("satModalResult");
@@ -1931,22 +2502,113 @@ th{background:#0096C7;color:#fff; text-align:center}
       return { dateFrom, dateTo };
     }
 
+    function populateSatRepoFilterOptions(rows) {
+      const bindOptions = (id, values, allLabel) => {
+        const select = document.getElementById(id);
+        if (!select) return;
+        const current = select.value;
+        const options = [`<option value="">${allLabel}</option>`].concat(
+          Array.from(new Set(values.filter(Boolean))).sort((a, b) => normalizeText(a).localeCompare(normalizeText(b))).map((value) => `<option value="${esc(value)}">${esc(value)}</option>`)
+        );
+        select.innerHTML = options.join("");
+        select.value = current;
+      };
+      bindOptions("satRepoPaymentMethod", rows.map((row) => row.payment_method || ""), "Todos");
+      bindOptions("satRepoPaymentForm", rows.map((row) => row.payment_form || ""), "Todas");
+      bindOptions("satRepoCurrency", rows.map((row) => row.currency || ""), "Todas");
+    }
+
+    function applySatRepoFilters() {
+      state.satRepoFilters = {
+        search: document.getElementById("satRepoSearch").value.trim(),
+        paymentMethod: document.getElementById("satRepoPaymentMethod").value,
+        paymentForm: document.getElementById("satRepoPaymentForm").value,
+        currency: document.getElementById("satRepoCurrency").value,
+        dateFrom: document.getElementById("satRepoDateFrom").value,
+        dateTo: document.getElementById("satRepoDateTo").value,
+      };
+      renderSatRepositoryTable(state.sat_repository || []);
+    }
+
+    function getSatRepoFilteredRows(rows) {
+      const filters = state.satRepoFilters || {};
+      return (rows || []).filter((row) => {
+        const haystack = `${row.supplier_name || ""} ${row.supplier_rfc || ""} ${row.folio || ""} ${row.invoice_uuid || ""}`;
+        const issuedDate = parseDateOnly(row.issued_at || row.sat_downloaded_at || row.updated_at || "");
+        if (filters.search && !normalizeText(haystack).includes(normalizeText(filters.search))) return false;
+        if (filters.paymentMethod && (row.payment_method || "") !== filters.paymentMethod) return false;
+        if (filters.paymentForm && (row.payment_form || "") !== filters.paymentForm) return false;
+        if (filters.currency && (row.currency || "") !== filters.currency) return false;
+        if (filters.dateFrom && issuedDate && issuedDate < filters.dateFrom) return false;
+        if (filters.dateTo && issuedDate && issuedDate > filters.dateTo) return false;
+        return true;
+      });
+    }
+
+    async function runSatRepoAction(uuid, action) {
+      if (!uuid) return;
+      const doc = await selectDocument("invoice", uuid);
+      if (!doc) return;
+      if (action === "view") {
+        renderDocumentSheet(doc, "invoice");
+        openPreview(false, doc);
+        return;
+      }
+      if (action === "print") {
+        renderDocumentSheet(doc, "invoice");
+        openPreview(true, doc);
+        return;
+      }
+      if (action === "download") {
+        renderDocumentSheet(doc, "invoice");
+        downloadPdf({ kind: "invoice", id: uuid, data: doc });
+      }
+    }
+    window.runSatRepoAction = runSatRepoAction;
+
     function renderSatRepositoryTable(rows) {
       const tbody = document.getElementById("satRepoBody");
       if (!tbody) return;
-      if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="5" style="color:#9aadbe;font-style:italic;padding:12px">Sin facturas SAT en repositorio.</td></tr>';
+      updateSatRepoSortIndicators();
+      const filteredRows = getSatRepoFilteredRows(rows);
+      if (!filteredRows.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="color:#9aadbe;font-style:italic;padding:12px">Sin facturas SAT en repositorio.</td></tr>';
         return;
       }
-      tbody.innerHTML = rows.map((r) => {
-        const satDate = (r.sat_downloaded_at || r.updated_at || "").split(" ")[0] || "-";
-        const period = `${r.date_from || "-"} a ${r.date_to || "-"}`;
-        return `<tr class="sat-repo-row" onclick="openSatRepositoryInvoice('${esc(r.invoice_uuid)}')">
-          <td>${esc(satDate)}</td>
-          <td><strong>${esc(r.folio || r.invoice_uuid || "-")}</strong><br><span class="mini">${esc(r.invoice_uuid || "-")}</span></td>
-          <td>${esc(r.supplier_name || "-")}<br><span class="mini">${esc(r.supplier_rfc || "-")}</span></td>
+      const sortedRows = filteredRows.slice().sort((a, b) => {
+        const { key, direction } = state.satRepoSort;
+        let av;
+        let bv;
+        if (key === "total") {
+          av = Number(a.total || 0);
+          bv = Number(b.total || 0);
+        } else if (key === "supplier_name") {
+          av = normalizeText(a.supplier_name || "");
+          bv = normalizeText(b.supplier_name || "");
+        } else {
+          av = String(a.issued_at || a.sat_downloaded_at || a.updated_at || "");
+          bv = String(b.issued_at || b.sat_downloaded_at || b.updated_at || "");
+        }
+        if (av < bv) return direction === "asc" ? -1 : 1;
+        if (av > bv) return direction === "asc" ? 1 : -1;
+        return 0;
+      });
+      tbody.innerHTML = sortedRows.map((r) => {
+        const issuedAt = (r.issued_at || r.sat_downloaded_at || r.updated_at || "").replace("T", " ").slice(0, 19) || "-";
+        return `<tr class="sat-repo-row" data-invoice-uuid="${esc(r.invoice_uuid)}" onclick="openSatRepositoryInvoice('${esc(r.invoice_uuid)}')">
+          <td><div class="sat-repo-name">${esc(r.supplier_name || "-")}</div><div class="sat-repo-sub">${esc(r.filename || r.invoice_uuid || "-")}</div></td>
+          <td>${esc(r.supplier_rfc || "-")}</td>
+          <td>${esc(issuedAt)}</td>
+          <td><span class="sat-method-pill">${esc((r.payment_method_code || r.payment_method || "-").split(" ")[0])}</span></td>
           <td>${esc(money(r.total, r.currency || "MXN"))}</td>
-          <td>${esc(period)}</td>
+          <td><span class="sat-currency-pill">${esc(r.currency || "MXN")}</span></td>
+          <td>
+            <div class="sat-row-actions">
+              <button class="sat-action-btn" type="button" data-action="view" onclick="event.stopPropagation(); runSatRepoAction('${esc(r.invoice_uuid)}','view')" title="Visualizar">◉</button>
+              <button class="sat-action-btn" type="button" data-action="print" onclick="event.stopPropagation(); runSatRepoAction('${esc(r.invoice_uuid)}','print')" title="Imprimir">🖨</button>
+              <button class="sat-action-btn" type="button" data-action="download" onclick="event.stopPropagation(); runSatRepoAction('${esc(r.invoice_uuid)}','download')" title="Descargar PDF">↓</button>
+            </div>
+          </td>
         </tr>`;
       }).join("");
     }
@@ -1956,10 +2618,11 @@ th{background:#0096C7;color:#fff; text-align:center}
       try {
         const res = await getJson("/api/sat/repository");
         state.sat_repository = res.invoices || [];
+        populateSatRepoFilterOptions(state.sat_repository);
         renderSatRepositoryTable(state.sat_repository);
         renderModules();
       } catch (_) {
-        if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="color:#d53b3b;padding:12px">Error cargando repositorio SAT</td></tr>';
+        if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="color:#d53b3b;padding:12px">Error cargando repositorio SAT</td></tr>';
       }
     }
 
@@ -1986,82 +2649,7 @@ th{background:#0096C7;color:#fff; text-align:center}
         return;
       }
       const requestType = document.getElementById("satRequestType").value;
-      const typeLabel = requestType === "received" ? "Recibidas (proveedores)" : "Emitidas";
-      
-      const btn = document.getElementById("satRunBtn");
-      const resWrap = document.getElementById("satResult");
-      const resTitle = document.getElementById("satResultTitle");
-      const resBody = document.getElementById("satResultBody");
-      
-      resetSatJobUi();
-      setSatProgressLabel("Enviando solicitud al SAT...");
-      updateSatProgressModal({
-        status: "PROCESSING",
-        date_from: dateFrom,
-        date_to: dateTo,
-        progress_message: `Preparando descarga ${typeLabel}.`,
-        created_at: new Date().toLocaleString(),
-      });
-      resWrap.classList.remove("active", "ok", "err", "nodata");
-      
-      try {
-        const res = await fetch("/api/sat/download", {
-          method: "POST",
-          headers: { ...authHeaders({}), "Content-Type": "application/json" },
-          body: JSON.stringify({ date_from: dateFrom, date_to: dateTo, request_type: requestType })
-        });
-        
-        const data = await res.json().catch(() => ({ error: "Error desconocido del servidor" }));
-        if (res.status === 202 && data.job_id) {
-          resWrap.classList.add("active");
-          resTitle.textContent = "Trabajo en cola";
-          resBody.textContent = data.message || "La descarga SAT ya fue enviada. Vamos a seguir el progreso en segundo plano.";
-          setSatProgressLabel("SAT recibió la solicitud. Procesando en segundo plano...");
-          pollSatJob(data.job_id).catch((err) => {
-            finishSatJobUi();
-            resWrap.classList.add("active", "err");
-            resTitle.textContent = "Error en el trabajo SAT";
-            resBody.textContent = err.message || "No se pudo seguir el estado del trabajo SAT.";
-          });
-          return;
-        }
-
-        if (res.status === 409 && data.busy) {
-          finishSatJobUi();
-          resWrap.classList.add("active", "err");
-          resTitle.textContent = "Trabajo SAT en curso";
-          resBody.textContent = data.error || "Ya hay una descarga SAT corriendo. Espera a que termine para iniciar otra.";
-          loadSatJobs();
-          return;
-        }
-
-        finishSatJobUi();
-        resWrap.classList.add("active");
-        if (res.ok) {
-          if (data.status === "NO_DATA") {
-            resWrap.classList.add("nodata");
-            resTitle.textContent = "No hay facturas";
-            resBody.textContent = "El SAT respondió que no existen facturas para el rango y tipo solicitados.";
-          } else {
-            resWrap.classList.add("ok");
-            resTitle.textContent = "¡Descarga Exitosa!";
-            resBody.textContent = data.message || `Se descargaron ${data.xmls_imported || 0} facturas.`;
-          }
-        } else {
-          resWrap.classList.add("err");
-          resTitle.textContent = "Error en la descarga";
-          resBody.textContent = data.error || "Falla al conectar con el SAT.";
-        }
-        
-      } catch (err) {
-        finishSatJobUi();
-        resWrap.classList.add("active", "err");
-        resTitle.textContent = "Error de conexión";
-        resBody.textContent = err.message;
-      }
-      
-      loadSatJobs();
-      loadSatRepository();
+      await startSatDownload(dateFrom, dateTo, requestType);
     }
 
     bindDropWithHandler(document.querySelector('[data-target="supplierpdf"]'), "supplierPdfInput", importSupplierInvoiceFiles);
@@ -2069,6 +2657,31 @@ th{background:#0096C7;color:#fff; text-align:center}
     bindDrop(document.querySelector('[data-target="occsv"]'), "ocCsvInput");
     bindDrop(document.querySelector('[data-target="docs"]'), "docInput");
     bindDrop(document.querySelector('[data-target="receiptscsv"]'), "receiptCsvInput");
+    document.querySelectorAll(".sat-sortable[data-sort-key]").forEach((th) => {
+      th.addEventListener("click", () => setSatRepoSort(th.dataset.sortKey));
+    });
+    document.getElementById("satRepoApplyBtn").addEventListener("click", applySatRepoFilters);
+    document.getElementById("satRepoSearch").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") applySatRepoFilters();
+    });
+    document.getElementById("invoiceTableBody").addEventListener("click", (event) => {
+      const row = event.target.closest("tr[data-module-kind='invoice'][data-module-id]");
+      if (!row) return;
+      selectDocModule("invoice", row.dataset.moduleId);
+    });
+    document.getElementById("satRepoBody").addEventListener("click", (event) => {
+      const actionBtn = event.target.closest("button[data-action]");
+      if (actionBtn) {
+        event.stopPropagation();
+        const row = actionBtn.closest("tr[data-invoice-uuid]");
+        if (!row) return;
+        runSatRepoAction(row.dataset.invoiceUuid, actionBtn.dataset.action);
+        return;
+      }
+      const row = event.target.closest("tr[data-invoice-uuid]");
+      if (!row) return;
+      openSatRepositoryInvoice(row.dataset.invoiceUuid);
+    });
     document.getElementById("satRangeMode").addEventListener("change", syncSatDateMode);
     updateHealth();
     refresh().catch(async (e) => {

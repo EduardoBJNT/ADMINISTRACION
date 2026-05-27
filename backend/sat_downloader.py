@@ -47,8 +47,8 @@ SAT_VERIFY_URL = "https://cfdidescargamasivasolicitud.clouda.sat.gob.mx/Verifica
 SAT_DOWNLOAD_URL = "https://cfdidescargamasiva.clouda.sat.gob.mx/DescargaMasivaService.svc"
 
 POLL_INITIAL_WAIT = 2       # segundos iniciales entre polls
-POLL_MAX_WAIT = 10          # máximo de espera entre polls (backoff)
-POLL_MAX_ATTEMPTS = 60      # máximo de intentos antes de abandonar
+POLL_MAX_WAIT = 15          # máximo de espera entre polls (backoff)
+POLL_MAX_ATTEMPTS = 180     # máximo de intentos antes de abandonar
 POLL_BACKOFF_FACTOR = 1.5   # factor multiplicador de backoff
 
 
@@ -521,7 +521,7 @@ class SatDownloader:
     # -----------------------------------------------------------------------
     # ETAPA 3: Verificación (Polling con Backoff Exponencial)
     # -----------------------------------------------------------------------
-    def verify_request(self, request_id: str, progress_callback=None) -> dict:
+    def verify_request(self, request_id: str, progress_callback=None, max_attempts: int | None = None) -> dict:
         """
         Espera con backoff exponencial hasta que el SAT confirme que el
         paquete está listo para descargar.
@@ -543,9 +543,10 @@ class SatDownloader:
         rfc = self._creds["rfc_receptor"]
         wait = POLL_INITIAL_WAIT
 
-        logger.info("Verificando solicitud SAT: %s (polling hasta %d intentos)", request_id, POLL_MAX_ATTEMPTS)
+        attempts_limit = max_attempts or POLL_MAX_ATTEMPTS
+        logger.info("Verificando solicitud SAT: %s (polling hasta %d intentos)", request_id, attempts_limit)
 
-        for attempt in range(1, POLL_MAX_ATTEMPTS + 1):
+        for attempt in range(1, attempts_limit + 1):
             try:
                 result = self._verify_once(token, request_id, rfc)
                 status_code = result.get("status_code", "")
@@ -564,7 +565,7 @@ class SatDownloader:
 
                 logger.debug(
                     "Intento %d/%d — status_code=%s packages=%d",
-                    attempt, POLL_MAX_ATTEMPTS, status_code, len(package_ids)
+                    attempt, attempts_limit, status_code, len(package_ids)
                 )
 
                 # Estados finales:
@@ -612,16 +613,16 @@ class SatDownloader:
                 raise
             except Exception as exc:
                 logger.warning("Error en verificación intento %d: %s", attempt, exc)
-                if attempt >= POLL_MAX_ATTEMPTS:
+                if attempt >= attempts_limit:
                     raise SatVerifyError(
-                        f"Se agotaron los {POLL_MAX_ATTEMPTS} intentos de verificación. "
+                        f"Se agotaron los {attempts_limit} intentos de verificación. "
                         f"Último error: {exc}"
                     ) from exc
                 time.sleep(wait)
                 wait = min(wait * POLL_BACKOFF_FACTOR, POLL_MAX_WAIT)
 
         raise SatVerifyError(
-            f"Se agotaron los {POLL_MAX_ATTEMPTS} intentos sin respuesta definitiva del SAT."
+            f"Se agotaron los {attempts_limit} intentos sin respuesta definitiva del SAT."
         )
 
     def _verify_once(self, token, request_id, rfc):
@@ -750,6 +751,7 @@ class SatDownloader:
         date_to: str,
         request_type: str = "received",
         progress_callback=None,
+        existing_request_id: str | None = None,
     ) -> dict:
         """
         Ejecuta el flujo completo de descarga masiva SAT de extremo a extremo:
@@ -773,6 +775,7 @@ class SatDownloader:
             "request_id": None,
             "packages_count": 0,
             "xmls": [],
+            "download_errors": [],
             "error": None,
             "status": "ok",
             "started_at": started_at,
@@ -782,9 +785,19 @@ class SatDownloader:
             # Etapa 1 & 2: Autenticación + Solicitud
             if progress_callback:
                 progress_callback({"stage": "connecting", "message": "Autenticando FIEL y enviando solicitud al SAT."})
-            request_id = self.request_download(date_from, date_to, request_type)
+            request_id = (existing_request_id or "").strip()
+            if request_id:
+                logger.info("Reanudando solicitud SAT existente: %s", request_id)
+                if progress_callback:
+                    progress_callback({
+                        "stage": "requested",
+                        "request_id": request_id,
+                        "message": "Reanudando solicitud SAT previamente aceptada.",
+                    })
+            else:
+                request_id = self.request_download(date_from, date_to, request_type)
             result["request_id"] = request_id
-            if progress_callback:
+            if progress_callback and not existing_request_id:
                 progress_callback({"stage": "requested", "request_id": request_id, "message": "Solicitud aceptada por el SAT."})
 
             # Etapa 3: Polling de verificación
@@ -806,6 +819,7 @@ class SatDownloader:
 
             # Etapa 4: Descarga de todos los paquetes
             all_xmls = []
+            download_errors = []
             for pkg_id in verify_result["package_ids"]:
                 try:
                     if progress_callback:
@@ -818,9 +832,11 @@ class SatDownloader:
                     logger.info("Paquete %s: %d XMLs extraídos", pkg_id, len(xmls))
                 except SatDownloadError as exc:
                     logger.error("Error descargando paquete %s: %s", pkg_id, exc)
+                    download_errors.append({"package_id": pkg_id, "error": str(exc)})
                     # Continuar con el siguiente paquete aunque uno falle
 
             result["xmls"] = all_xmls
+            result["download_errors"] = download_errors
             result["status"] = "ok"
             logger.info("Flujo SAT completado: %d XMLs totales", len(all_xmls))
 

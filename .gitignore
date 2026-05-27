@@ -7,8 +7,16 @@ data/*.db-*
 *.log
 .env
 .DS_Store
+.launchd/
 
 # Archivos de firma electrónica FIEL - NUNCA deben subirse al repositorio
 *.cer
 *.key
 *.pfx
+
+# Archivos temporales / de datos que no forman parte del código fuente
+*.pdf
+*.csv
+*.xml
+*.docx
+IA_Context.md.txt
